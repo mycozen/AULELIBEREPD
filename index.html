@@ -438,11 +438,7 @@
   <div class="copyright-badge">2026 Myco Zennaro - All rights reserved.</div>
 
   <script>
-    // =========================================================================
-    // INCOLLA QUI L'URL DEL TUO CLOUDFLARE WORKER (es. https://proxypd.xxx.workers.dev)
-    const WORKER_URL = 'https://proxypd.zennaro-myco.workers.dev/';
-    // =========================================================================
-
+    const WORKER_URL = 'https://proxypd.zennaro-myco.workers.dev';
     const BASE_URL = 'https://agendastudentiunipd.easystaff.it';
     const DAY_START = 8 * 60;       // 08:00
     const DAY_END = 19 * 60 + 30;   // 19:30
@@ -504,10 +500,6 @@
 
     async function workerFetch(pathAndQuery, options = {}) {
       const workerBase = WORKER_URL.trim().replace(/\/+$/, '');
-      if (!workerBase || workerBase === 'INCOLLA_QUI_URL_WORKER') {
-        throw new Error('Configura prima la costante WORKER_URL dentro index.html.');
-      }
-
       const targetUrl = `${BASE_URL}${pathAndQuery}`;
       const proxyUrl = `${workerBase}/?url=${encodeURIComponent(targetUrl)}`;
 
@@ -691,45 +683,8 @@
 
       const data = parseJsonOrJs(trimmed);
 
-      let rawRooms =
-        data.aule ??
-        data.rooms ??
-        data.elenco_aule ??
-        data.rows ??
-        data.risultati ??
-        data.data?.aule ??
-        data.data?.rooms ??
-        null;
-
-      if (!rawRooms && data && typeof data === 'object') {
-        for (const val of Object.values(data)) {
-          if (
-            Array.isArray(val) &&
-            val.length > 0 &&
-            typeof val[0] === 'object' &&
-            val[0] !== null &&
-            ('nome' in val[0] || 'codice' in val[0] || 'nome_aula' in val[0] || 'codice_aula' in val[0])
-          ) {
-            rawRooms = val;
-            break;
-          }
-        }
-      }
-
-      if (!rawRooms) return [];
-      const roomList = Array.isArray(rawRooms) ? rawRooms : Object.values(rawRooms);
-
-      const cells = Array.isArray(data.celle)
-        ? data.celle
-        : Array.isArray(data.events)
-          ? data.events
-          : Array.isArray(data.occupazioni)
-            ? data.occupazioni
-            : Array.isArray(data.impegni)
-              ? data.impegni
-              : [];
-
       const extractInterval = (c) => {
+        if (!c || typeof c !== 'object') return [null, null];
         const s = toMin(c.ora_inizio ?? c.start ?? c.from ?? c.inizio ?? c.timestamp_inizio);
         const e = toMin(c.ora_fine ?? c.end ?? c.to ?? c.fine ?? c.timestamp_fine);
         if (s !== null && e !== null) return [s, e];
@@ -742,24 +697,98 @@
         return [null, null];
       };
 
-      return roomList.map((r, idx) => {
+      // Cerca la lista delle aule sotto tutte le chiavi note di EasyStaff
+      const preferredKeys = [
+        'aule', 'righe', 'rooms', 'area_aule', 'elenco_aule',
+        'rows', 'dati', 'griglia', 'risultati', 'items'
+      ];
+
+      let rawRooms = null;
+      for (const k of preferredKeys) {
+        const val = data[k] ?? data.data?.[k];
+        if (val && typeof val === 'object') {
+          const list = Array.isArray(val) ? val : Object.values(val);
+          if (list.length > 0) {
+            rawRooms = list;
+            break;
+          }
+        }
+      }
+
+      // Scansione generica di eventuali altri array/oggetti nel JSON (esclusi giorni/fasce/ore)
+      if (!rawRooms && data && typeof data === 'object') {
+        const ignoreKeys = new Set(['giorni', 'fasce', 'ore', 'orari', 'intestazioni', 'headers']);
+        for (const [k, val] of Object.entries(data)) {
+          if (ignoreKeys.has(k.toLowerCase()) || !val || typeof val !== 'object') continue;
+          const list = Array.isArray(val) ? val : Object.values(val);
+          if (
+            list.length > 0 &&
+            typeof list[0] === 'object' &&
+            list[0] !== null &&
+            ('nome' in list[0] || 'codice' in list[0] || 'nome_aula' in list[0] ||
+             'codice_aula' in list[0] || 'aula' in list[0] || 'etichetta' in list[0] ||
+             'descrizione' in list[0])
+          ) {
+            rawRooms = list;
+            break;
+          }
+        }
+      }
+
+      const cells = Array.isArray(data.celle)
+        ? data.celle
+        : Array.isArray(data.events)
+          ? data.events
+          : Array.isArray(data.occupazioni)
+            ? data.occupazioni
+            : Array.isArray(data.impegni)
+              ? data.impegni
+              : [];
+
+      // Fallback: se il backend restituisce solo le celle occupate senza l'elenco aule
+      if ((!rawRooms || !rawRooms.length) && cells.length > 0) {
+        const byRoom = new Map();
+        for (const c of cells) {
+          const code = String(c.codice_aula ?? c.id_aula ?? c.aula ?? c.nome_aula ?? '').trim();
+          const name = String(c.nome_aula ?? c.aula ?? code).trim();
+          if (!code && !name) continue;
+          const key = code || name;
+          if (!byRoom.has(key)) {
+            byRoom.set(key, {
+              code: key,
+              name: name || key,
+              cap: c.capienza ?? null,
+              busy: [],
+              bId: String(c.codice_sede ?? c.sede ?? fallbackBuilding?.id ?? 'default'),
+              bName: String(c.nome_sede ?? fallbackBuilding?.name ?? 'Sede UniPD')
+            });
+          }
+          const interval = extractInterval(c);
+          if (interval[0] !== null && interval[1] !== null && interval[1] > interval[0]) {
+            byRoom.get(key).busy.push(interval);
+          }
+        }
+        return Array.from(byRoom.values());
+      }
+
+      if (!rawRooms || !rawRooms.length) return [];
+
+      return rawRooms.map((item, idx) => {
+        const r = item && typeof item.aula === 'object' && item.aula !== null
+          ? { ...item, ...item.aula }
+          : item;
+
         const ids = new Set(
           [
-            r.codice,
-            r.id,
-            r.codice_aula,
-            r.id_aula,
-            r.nome,
-            r.nome_aula,
-            r.label,
-            String(idx)
+            r.codice, r.id, r.codice_aula, r.id_aula,
+            r.nome, r.nome_aula, r.label, r.etichetta, r.valore, String(idx)
           ]
             .filter((v) => v !== null && v !== undefined && String(v).trim() !== '')
             .map((v) => String(v).trim())
         );
 
-        const code = String(r.codice ?? r.id ?? r.codice_aula ?? r.id_aula ?? r.nome ?? idx);
-        const name = String(r.nome ?? r.nome_aula ?? r.label ?? r.descrizione ?? code);
+        const code = String(r.codice ?? r.id ?? r.codice_aula ?? r.id_aula ?? r.valore ?? r.nome ?? idx);
+        const name = String(r.nome ?? r.nome_aula ?? r.label ?? r.etichetta ?? r.descrizione ?? code);
         const cap = r.capienza ?? r.posti ?? r.capacity ?? null;
         const bId = String(r.codice_sede ?? r.sede_id ?? r.id_sede ?? r.sede ?? fallbackBuilding?.id ?? 'default');
         const bName = String(r.nome_sede ?? r.desc_sede ?? r.edificio ?? r.gruppo ?? r.sede_nome ?? fallbackBuilding?.name ?? 'Sede UniPD');
@@ -801,8 +830,8 @@
 
         const baseFields = {};
         doc.querySelectorAll('input[name], select[name]').forEach((el) => {
-          if (el.name && el.type !== 'submit' && el.type !== 'button' && el.value) {
-            baseFields[el.name] = el.value;
+          if (el.name && el.type !== 'submit' && el.type !== 'button') {
+            baseFields[el.name] = el.value ?? '';
           }
         });
 
@@ -873,7 +902,6 @@
       }
     }
 
-    // Trova automaticamente il payload esatto accettato da grid_call.php su un edificio campione
     async function detectGridPayload(itDate) {
       const sampleBuilding =
         state.buildings.find((b) => /paolotti|fisica|archimede|polo/i.test(b.name)) ||
@@ -896,6 +924,14 @@
           ...state.baseFields,
           form_type: 'rooms',
           sede: sampleBuilding.id,
+          aula: 'all',
+          date: itDate,
+          _lang: 'it'
+        },
+        {
+          ...state.baseFields,
+          form_type: 'rooms',
+          sede: sampleBuilding.id,
           date: itDate,
           _lang: 'it'
         },
@@ -907,16 +943,10 @@
           date: itDate,
           rooms_date: itDate,
           _lang: 'it'
-        },
-        {
-          form_type: 'rooms',
-          sede: sampleBuilding.id,
-          date: itDate,
-          _lang: 'it'
         }
       ];
 
-      let lastSampleRaw = '';
+      let debugSummary = '';
       for (const extra of candidates) {
         try {
           const rawText = await workerFetch('/grid_call.php', {
@@ -927,19 +957,28 @@
             },
             body: new URLSearchParams(extra).toString()
           });
-          lastSampleRaw = rawText.slice(0, 300);
+
           const rooms = parseEasyStaffGrid(rawText, sampleBuilding);
           if (rooms.length > 0) {
             state.workingGridExtra = extra;
             return true;
           }
+
+          try {
+            const parsed = parseJsonOrJs(rawText);
+            const keys = Object.keys(parsed);
+            const tail = rawText.replace(/"giorni"\s*:\s*\[[^\]]*\]\s*,?/g, '').slice(0, 320);
+            debugSummary = `ID sede inviato: <code>${esc(sampleBuilding.id)}</code> • Chiavi JSON: <code>${esc(keys.join(', '))}</code> • Dettaglio: <code>${esc(tail)}</code>`;
+          } catch (_) {
+            debugSummary = rawText.slice(0, 320);
+          }
         } catch (e) {
-          lastSampleRaw = e.message;
+          debugSummary = e.message;
         }
       }
 
       throw new Error(
-        `<code>grid_call.php</code> non ha restituito aule per <strong>${esc(sampleBuilding.name)}</strong>. Risposta: <code>${esc(lastSampleRaw || 'vuota')}</code>`
+        `<code>grid_call.php</code> non ha restituito aule per <strong>${esc(sampleBuilding.name)}</strong>.<br>${debugSummary}`
       );
     }
 
@@ -1053,100 +1092,4 @@
             .filter((r) => {
               if (!r.slots.length) return false;
               if (onlyAtTime && !r.activeSlot) return false;
-              if (!buildingMatch && !r.name.toLowerCase().includes(query)) return false;
-              return true;
-            });
-
-          totalFreeRooms += freeRooms.length;
-          return { ...b, freeRooms };
-        })
-        .filter((b) => b.freeRooms.length > 0);
-
-      $('summary-counter').textContent = state.loadedData.length
-        ? `${totalFreeRooms} ${totalFreeRooms === 1 ? 'aula libera' : 'aule libere'} in ${filteredBuildings.length} ${filteredBuildings.length === 1 ? 'edificio' : 'edifici'}`
-        : '';
-
-      if (!filteredBuildings.length) {
-        $('results').innerHTML = `
-          <div class="empty-state">
-            Nessuna aula libera trovata per i filtri impostati.<br>
-            <span style="font-size:0.82rem;">Prova a ridurre la durata minima o a deselezionare il filtro sull'orario singolo.</span>
-          </div>`;
-        return;
-      }
-
-      $('results').innerHTML = filteredBuildings.map((b) => `
-        <section class="building-card">
-          <div class="building-header">
-            <div class="building-title">${esc(b.name)}</div>
-            <div class="count-pill">${b.freeRooms.length} ${b.freeRooms.length === 1 ? 'aula libera' : 'aule libere'}</div>
-          </div>
-
-          ${b.freeRooms.map((r) => `
-            <div class="room-row">
-              <div>
-                <div class="room-name">${esc(r.name)}</div>
-                ${r.cap ? `<div class="room-meta">Capienza: ${esc(r.cap)} posti</div>` : ''}
-                ${r.activeSlot ? `<div class="now-badge">Libera fino alle ${fromMin(r.activeSlot[1])}</div>` : ''}
-              </div>
-
-              <div class="slots-area">
-                <div class="timeline" title="Barra giornata 08:00 – 19:30 (verde = libera)">
-                  ${r.slots.map(([s, e]) => {
-                    const left = ((s - DAY_START) / totalSpan) * 100;
-                    const width = ((e - s) / totalSpan) * 100;
-                    return `<div class="timeline-free" style="left:${left.toFixed(2)}%;width:${width.toFixed(2)}%;"></div>`;
-                  }).join('')}
-                </div>
-                <div class="timeline-labels">
-                  <span>08:00</span>
-                  <span>11:00</span>
-                  <span>14:00</span>
-                  <span>17:00</span>
-                  <span>19:30</span>
-                </div>
-                <div class="chips-wrap">
-                  ${r.slots.map(([s, e]) => `<span class="slot-chip">${fromMin(s)} – ${fromMin(e)}</span>`).join('')}
-                </div>
-              </div>
-            </div>
-          `).join('')}
-        </section>
-      `).join('');
-    }
-
-    const now = new Date();
-    $('f-date').value = toIsoDate(now);
-    $('f-time').value = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-
-    $('btn-today').onclick = () => {
-      $('f-date').value = toIsoDate(new Date());
-      loadSchedule();
-    };
-
-    $('btn-tomorrow').onclick = () => {
-      const t = new Date();
-      t.setDate(t.getDate() + 1);
-      $('f-date').value = toIsoDate(t);
-      loadSchedule();
-    };
-
-    $('f-date').onchange = loadSchedule;
-    $('f-building').onchange = loadSchedule;
-    $('btn-reload').onclick = () => {
-      state.buildings = [];
-      state.workingGridExtra = null;
-      loadSchedule();
-    };
-
-    $('f-search').oninput = render;
-    $('f-mingap').onchange = render;
-    $('f-only-time').onchange = render;
-    $('f-time').oninput = () => {
-      if ($('f-only-time').checked) render();
-    };
-
-    loadSchedule();
-  </script>
-</body>
-</html>
+              if (!buildingMatch && !
