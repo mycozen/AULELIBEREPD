@@ -17,9 +17,7 @@
       --free-bg: rgba(16, 185, 129, 0.14);
       --busy: rgba(148, 163, 184, 0.18);
     }
-
     * { box-sizing: border-box; }
-
     body {
       margin: 0;
       min-height: 100vh;
@@ -31,334 +29,94 @@
         var(--bg);
       padding: 24px 16px 76px;
     }
-
-    .container {
-      max-width: 1060px;
-      margin: 0 auto;
-    }
-
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-
+    .container { max-width: 1060px; margin: 0 auto; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
     h1 {
-      margin: 0;
-      font-size: 1.5rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
+      margin: 0; font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em;
       background: linear-gradient(90deg, #f8fafc, #c4b5fd);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
-
-    .subtitle {
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-top: 4px;
-    }
-
+    .subtitle { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
     .badge-status {
-      font-size: 0.78rem;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      color: #cbd5e1;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      font-size: 0.78rem; padding: 6px 12px; border-radius: 999px;
+      background: var(--card); border: 1px solid var(--border);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      color: #cbd5e1; display: flex; align-items: center; gap: 8px;
     }
-
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--free);
-      box-shadow: 0 0 8px var(--free);
-    }
-
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--free); box-shadow: 0 0 8px var(--free); }
     .dot.loading { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
     .dot.error { background: var(--accent-2); box-shadow: 0 0 8px var(--accent-2); }
-
     .panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-      margin-bottom: 20px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35); margin-bottom: 20px;
     }
-
-    .filters-grid {
-      display: grid;
-      grid-template-columns: minmax(255px, 1.35fr) repeat(auto-fit, minmax(185px, 1fr));
-      gap: 14px;
-      align-items: end;
-    }
-
-    @media (max-width: 640px) {
-      .filters-grid { grid-template-columns: 1fr; }
-    }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .field label {
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
+    .filters-grid { display: grid; grid-template-columns: minmax(255px, 1.35fr) repeat(auto-fit, minmax(185px, 1fr)); gap: 14px; align-items: end; }
+    @media (max-width: 640px) { .filters-grid { grid-template-columns: 1fr; } }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 0.78rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
     input, select, button {
-      font-family: inherit;
-      font-size: 0.9rem;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: rgba(9, 12, 21, 0.75);
-      color: var(--text);
-      padding: 9px 11px;
-      outline: none;
-      transition: border-color 0.15s, background 0.15s;
+      font-family: inherit; font-size: 0.9rem; border-radius: 10px;
+      border: 1px solid var(--border); background: rgba(9, 12, 21, 0.75);
+      color: var(--text); padding: 9px 11px; outline: none;
     }
-
     input:focus, select:focus { border-color: var(--accent); }
-
     .date-row { display: flex; gap: 6px; }
     .date-row input { flex: 1; min-width: 132px; }
-
     .btn-chip {
-      padding: 8px 9px;
-      font-size: 0.78rem;
-      cursor: pointer;
-      background: rgba(139, 92, 246, 0.14);
-      border-color: rgba(139, 92, 246, 0.35);
-      color: #ddd6fe;
-      white-space: nowrap;
+      padding: 8px 9px; font-size: 0.78rem; cursor: pointer;
+      background: rgba(139, 92, 246, 0.14); border-color: rgba(139, 92, 246, 0.35);
+      color: #ddd6fe; white-space: nowrap;
     }
-
     .btn-chip:hover { background: rgba(139, 92, 246, 0.28); }
-
     .btn-primary {
-      background: linear-gradient(135deg, var(--accent), #6d28d9);
-      border: none;
-      font-weight: 600;
-      cursor: pointer;
-      padding: 8px 16px;
-      color: #fff;
-      white-space: nowrap;
+      background: linear-gradient(135deg, var(--accent), #6d28d9); border: none;
+      font-weight: 600; cursor: pointer; padding: 8px 16px; color: #fff; white-space: nowrap;
     }
-
     .btn-primary:hover { filter: brightness(1.1); }
-
     .secondary-bar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-      font-size: 0.84rem;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 0.84rem;
     }
-
-    .toggle-group {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .checkbox-label {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .checkbox-label input {
-      width: 16px;
-      height: 16px;
-      accent-color: var(--accent);
-      cursor: pointer;
-    }
-
-    .progress-wrap {
-      height: 4px;
-      background: rgba(255, 255, 255, 0.06);
-      border-radius: 999px;
-      overflow: hidden;
-      margin-bottom: 18px;
-      display: none;
-    }
-
-    .progress-bar {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--accent), var(--accent-2));
-      transition: width 0.2s ease;
-    }
-
+    .toggle-group { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .checkbox-label { display: flex; align-items: center; gap: 7px; cursor: pointer; user-select: none; }
+    .checkbox-label input { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+    .progress-wrap { height: 4px; background: rgba(255, 255, 255, 0.06); border-radius: 999px; overflow: hidden; margin-bottom: 18px; display: none; }
+    .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width 0.2s ease; }
     .building-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px 18px;
-      margin-bottom: 16px;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px 18px; margin-bottom: 16px; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
     }
-
-    .building-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding-bottom: 12px;
-      margin-bottom: 12px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .building-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: #e2e8f0;
-    }
-
-    .count-pill {
-      font-size: 0.78rem;
-      padding: 3px 10px;
-      border-radius: 999px;
-      background: var(--free-bg);
-      color: #6ee7b7;
-      border: 1px solid rgba(16, 185, 129, 0.3);
-      white-space: nowrap;
-    }
-
+    .building-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .building-title { font-size: 1.05rem; font-weight: 700; color: #e2e8f0; }
+    .count-pill { font-size: 0.78rem; padding: 3px 10px; border-radius: 999px; background: var(--free-bg); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.3); white-space: nowrap; }
     .room-row {
-      display: grid;
-      grid-template-columns: minmax(180px, 240px) 1fr;
-      gap: 14px;
-      align-items: center;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: rgba(9, 12, 21, 0.45);
-      border: 1px solid rgba(148, 163, 184, 0.08);
-      margin-bottom: 8px;
+      display: grid; grid-template-columns: minmax(180px, 240px) 1fr; gap: 14px; align-items: center;
+      padding: 10px 12px; border-radius: 12px; background: rgba(9, 12, 21, 0.45);
+      border: 1px solid rgba(148, 163, 184, 0.08); margin-bottom: 8px;
     }
-
     .room-row:last-child { margin-bottom: 0; }
-
-    @media (max-width: 720px) {
-      .room-row { grid-template-columns: 1fr; gap: 8px; }
-    }
-
+    @media (max-width: 720px) { .room-row { grid-template-columns: 1fr; gap: 8px; } }
     .room-name { font-weight: 600; font-size: 0.95rem; }
     .room-meta { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
-
-    .now-badge {
-      display: inline-block;
-      margin-top: 5px;
-      font-size: 0.73rem;
-      padding: 2px 8px;
-      border-radius: 6px;
-      background: var(--free-bg);
-      color: #6ee7b7;
-      border: 1px solid rgba(16, 185, 129, 0.28);
-    }
-
+    .now-badge { display: inline-block; margin-top: 5px; font-size: 0.73rem; padding: 2px 8px; border-radius: 6px; background: var(--free-bg); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.28); }
     .slots-area { display: flex; flex-direction: column; gap: 8px; }
-
-    .timeline {
-      position: relative;
-      height: 10px;
-      border-radius: 999px;
-      background: var(--busy);
-      overflow: hidden;
-    }
-
-    .timeline-free {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      background: linear-gradient(90deg, #10b981, #34d399);
-      border-radius: 4px;
-    }
-
-    .timeline-labels {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.68rem;
-      color: var(--muted);
-      margin-top: -4px;
-    }
-
+    .timeline { position: relative; height: 10px; border-radius: 999px; background: var(--busy); overflow: hidden; }
+    .timeline-free { position: absolute; top: 0; bottom: 0; background: linear-gradient(90deg, #10b981, #34d399); border-radius: 4px; }
+    .timeline-labels { display: flex; justify-content: space-between; font-size: 0.68rem; color: var(--muted); margin-top: -4px; }
     .chips-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
-
-    .slot-chip {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.8rem;
-      padding: 4px 9px;
-      border-radius: 7px;
-      background: rgba(16, 185, 129, 0.1);
-      border: 1px solid rgba(16, 185, 129, 0.28);
-      color: #a7f3d0;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 42px 20px;
-      color: var(--muted);
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      line-height: 1.55;
-    }
-
+    .slot-chip { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; padding: 4px 9px; border-radius: 7px; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.28); color: #a7f3d0; }
+    .empty-state { text-align: center; padding: 42px 20px; color: var(--muted); background: var(--card); border: 1px solid var(--border); border-radius: 16px; line-height: 1.55; }
     .alert-box {
-      background: rgba(225, 29, 72, 0.12);
-      border: 1px solid rgba(225, 29, 72, 0.35);
-      color: #fecdd3;
-      padding: 16px 18px;
-      border-radius: 14px;
-      margin-bottom: 18px;
-      font-size: 0.86rem;
-      line-height: 1.5;
-      display: none;
-      word-break: break-word;
+      background: rgba(225, 29, 72, 0.12); border: 1px solid rgba(225, 29, 72, 0.35);
+      color: #fecdd3; padding: 16px 18px; border-radius: 14px; margin-bottom: 18px;
+      font-size: 0.86rem; line-height: 1.5; display: none; word-break: break-word;
     }
-
     .copyright-badge {
-      position: fixed;
-      bottom: 14px;
-      right: 16px;
-      z-index: 100;
-      font-size: 0.76rem;
-      letter-spacing: 0.01em;
-      color: #cbd5e1;
-      background: rgba(20, 26, 43, 0.72);
-      border: 1px solid rgba(139, 92, 246, 0.28);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      padding: 6px 12px;
-      border-radius: 999px;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
-      user-select: none;
+      position: fixed; bottom: 14px; right: 16px; z-index: 100; font-size: 0.76rem;
+      color: #cbd5e1; background: rgba(20, 26, 43, 0.72); border: 1px solid rgba(139, 92, 246, 0.28);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      padding: 6px 12px; border-radius: 999px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35); user-select: none;
     }
   </style>
 </head>
@@ -387,19 +145,14 @@
             <button type="button" class="btn-chip" id="btn-tomorrow">Domani</button>
           </div>
         </div>
-
         <div class="field">
           <label for="f-building">Edificio / Sede</label>
-          <select id="f-building">
-            <option value="__ALL__">Caricamento edifici...</option>
-          </select>
+          <select id="f-building"><option value="__ALL__">Caricamento edifici...</option></select>
         </div>
-
         <div class="field">
           <label for="f-search">Cerca aula o edificio</label>
           <input id="f-search" type="text" placeholder="Es. Paolotti, Fisica, Aula A..." />
         </div>
-
         <div class="field">
           <label for="f-mingap">Durata minima slot</label>
           <select id="f-mingap">
@@ -420,7 +173,6 @@
           </label>
           <input id="f-time" type="time" style="padding: 5px 9px; font-size: 0.84rem;" />
         </div>
-
         <div class="toggle-group">
           <span id="summary-counter" style="color: var(--muted); font-size: 0.82rem;"></span>
           <button type="button" class="btn-primary" id="btn-reload">Aggiorna</button>
@@ -428,10 +180,7 @@
       </div>
     </section>
 
-    <div id="progress-wrap" class="progress-wrap">
-      <div id="progress-bar" class="progress-bar"></div>
-    </div>
-
+    <div id="progress-wrap" class="progress-wrap"><div id="progress-bar" class="progress-bar"></div></div>
     <main id="results"></main>
   </div>
 
@@ -440,96 +189,53 @@
   <script>
     const WORKER_URL = 'https://proxypd.zennaro-myco.workers.dev';
     const BASE_URL = 'https://agendastudentiunipd.easystaff.it';
-    const DAY_START = 8 * 60;       // 08:00
-    const DAY_END = 19 * 60 + 30;   // 19:30
-
-    const state = {
-      buildings: [],
-      baseFields: {},
-      buildingFieldName: 'sede',
-      workingGridExtra: null,
-      loadedData: [],
-      scanToken: 0
-    };
+    const DAY_START = 8 * 60;
+    const DAY_END = 19 * 60 + 30;
 
     const $ = (id) => document.getElementById(id);
-
-    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    }[c]));
-
-    const toIsoDate = (d) =>
-      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-
-    const toItDate = (iso) => {
-      const [y, m, d] = iso.split('-');
-      return `${d}-${m}-${y}`;
-    };
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const toIsoDate = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const toItDate = (iso) => { const [y, m, d] = iso.split('-'); return `${d}-${m}-${y}`; };
+    const fromMin = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 
     const toMin = (t) => {
-      if (t === null || t === undefined || t === '') return null;
+      if (t == null || t === '') return null;
       if (typeof t === 'number') {
-        if (t > 100000) {
-          const dt = new Date(t < 1e12 ? t * 1000 : t);
-          return dt.getHours() * 60 + dt.getMinutes();
-        }
+        if (t > 100000) { const dt = new Date(t < 1e12 ? t * 1000 : t); return dt.getHours() * 60 + dt.getMinutes(); }
         return t;
       }
       const m = String(t).match(/(\d{1,2}):(\d{2})/);
       return m ? parseInt(m[1], 10) * 60 + parseInt(m[2], 10) : null;
     };
 
-    const fromMin = (m) =>
-      `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+    const setStatus = (type, text) => { $('status-dot').className = `dot ${type}`; $('status-text').textContent = text; };
+    const showAlert = (html) => { const b = $('alert-box'); b.style.display = html ? 'block' : 'none'; b.innerHTML = html || ''; };
 
-    const setStatus = (type, text) => {
-      $('status-dot').className = `dot ${type}`;
-      $('status-text').textContent = text;
-    };
+    window.addEventListener('error', (e) => {
+      setStatus('error', 'Errore script');
+      showAlert(`<strong>Errore JS:</strong> ${esc(e.message)}`);
+    });
 
-    function showAlert(html) {
-      const box = $('alert-box');
-      if (!html) {
-        box.style.display = 'none';
-        box.innerHTML = '';
-      } else {
-        box.style.display = 'block';
-        box.innerHTML = html;
-      }
-    }
+    const state = { buildings: [], baseFields: {}, buildingFieldName: 'sede', workingGridExtra: null, loadedData: [], scanToken: 0 };
 
     async function workerFetch(pathAndQuery, options = {}) {
-      const workerBase = WORKER_URL.trim().replace(/\/+$/, '');
-      const targetUrl = `${BASE_URL}${pathAndQuery}`;
-      const proxyUrl = `${workerBase}/?url=${encodeURIComponent(targetUrl)}`;
-
+      const proxyUrl = `${WORKER_URL.replace(/\/+$/, '')}/?url=${encodeURIComponent(BASE_URL + pathAndQuery)}`;
       const res = await fetch(proxyUrl, {
         method: options.method || 'GET',
         headers: options.headers || {},
         body: options.method === 'POST' ? options.body : undefined
       });
-
-      if (!res.ok) {
-        throw new Error(`Errore Worker HTTP ${res.status}`);
-      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return await res.text();
     }
 
     function computeFreeSlots(busyIntervals, minGap) {
-      const clamped = busyIntervals
-        .map(([s, e]) => [Math.max(DAY_START, s), Math.min(DAY_END, e)])
-        .filter(([s, e]) => e > s)
-        .sort((a, b) => a[0] - b[0]);
-
+      const clamped = busyIntervals.map(([s, e]) => [Math.max(DAY_START, s), Math.min(DAY_END, e)]).filter(([s, e]) => e > s).sort((a, b) => a[0] - b[0]);
       const merged = [];
       for (const cur of clamped) {
-        if (!merged.length || cur[0] > merged[merged.length - 1][1]) {
-          merged.push([...cur]);
-        } else {
-          merged[merged.length - 1][1] = Math.max(merged[merged.length - 1][1], cur[1]);
-        }
+        if (!merged.length || cur[0] > merged[merged.length - 1][1]) merged.push([...cur]);
+        else merged[merged.length - 1][1] = Math.max(merged[merged.length - 1][1], cur[1]);
       }
-
       const free = [];
       let cursor = DAY_START;
       for (const [s, e] of merged) {
@@ -540,472 +246,195 @@
       return free;
     }
 
-    const isPlaceholderOption = (val, label) =>
-      !val ||
-      /^(all|tutte|tutti|seleziona|nessun.*|-1|0|null|undefined)$/i.test(String(val).trim()) ||
+    const isPlaceholder = (val, label) =>
+      !val || /^(all|tutte|tutti|seleziona|nessun.*|-1|0|null|undefined)$/i.test(String(val).trim()) ||
       /^(seleziona|tutte le sedi|tutti gli edifici|--)/i.test(String(label).trim());
 
-    function parseOptionsHtml(htmlStr) {
-      const doc = new DOMParser().parseFromString(`<select>${htmlStr}</select>`, 'text/html');
-      return Array.from(doc.querySelectorAll('option'))
-        .map((o) => ({ id: (o.value || '').trim(), name: o.textContent.trim() }))
-        .filter((o) => !isPlaceholderOption(o.id, o.name));
-    }
-
     function evaluateEasyStaffJs(jsCode) {
-      const varNames = [
-        ...new Set(
-          Array.from(jsCode.matchAll(/\b(?:var|let|const)\s+([a-zA-Z_$][\w$]*)/g), (m) => m[1])
-        )
-      ];
-      const capturedHtml = [];
-      const noopChain = new Proxy(() => noopChain, {
-        get: (_, prop) => {
-          if (prop === 'html' || prop === 'append') {
-            return (val) => {
-              if (typeof val === 'string') capturedHtml.push(val);
-              else if (val && typeof val === 'object' && 'value' in val) {
-                capturedHtml.push(`<option value="${String(val.value)}">${String(val.text ?? '')}</option>`);
-              }
-              return noopChain;
-            };
-          }
-          return noopChain;
-        },
-        apply: () => noopChain
+      const varNames = [...new Set(Array.from(jsCode.matchAll(/\b(?:var|let|const)\s+([a-zA-Z_$][\w$]*)/g), (m) => m[1]))];
+      const captured = [];
+      const noop = new Proxy(() => noop, {
+        get: (_, p) => (p === 'html' || p === 'append') ? (v) => { if (typeof v === 'string') captured.push(v); return noop; } : noop,
+        apply: () => noop
       });
-      const OptionStub = function (text, value) {
-        return { text, value };
-      };
-
-      const fn = new Function(
-        '$',
-        'jQuery',
-        'document',
-        'window',
-        'Option',
-        `${jsCode};\nreturn { ${varNames.join(', ')} };`
-      );
-      const vars = fn(noopChain, noopChain, noopChain, {}, OptionStub) || {};
-      return { vars, capturedHtml: capturedHtml.join('\n') };
+      const fn = new Function('$', 'jQuery', 'document', 'window', 'Option', `${jsCode};\nreturn { ${varNames.join(', ')} };`);
+      return { vars: fn(noop, noop, noop, {}, function (t, v) { return { text: t, value: v }; }) || {}, html: captured.join('\n') };
     }
 
-    function extractBuildingsFromStructure(dataObj) {
-      if (!dataObj || typeof dataObj !== 'object') return [];
+    function parseJsonOrJs(raw) {
+      const t = (raw || '').trim();
+      if (!t) return {};
+      return (t.startsWith('{') || t.startsWith('[')) ? JSON.parse(t) : evaluateEasyStaffJs(t).vars;
+    }
 
-      const keys = Object.keys(dataObj).sort((a, b) => {
-        const aMatch = /sede|sedi|edific|compless|polo/i.test(a) ? 0 : 1;
-        const bMatch = /sede|sedi|edific|compless|polo/i.test(b) ? 0 : 1;
-        return aMatch - bMatch;
-      });
+    function extractBuildings(raw) {
+      const t = (raw || '').trim();
+      if (!t) return [];
+      const parseOpts = (h) => Array.from(new DOMParser().parseFromString(`<select>${h}</select>`, 'text/html').querySelectorAll('option'))
+        .map((o) => ({ id: (o.value || '').trim(), name: o.textContent.trim() }))
+        .filter((o) => !isPlaceholder(o.id, o.name));
 
-      const candidates = Array.isArray(dataObj) ? [dataObj] : keys.map((k) => dataObj[k]);
+      if (t.includes('<option') && !/\bvar\s+/.test(t)) return parseOpts(t);
+      const { vars, html } = (t.startsWith('{') || t.startsWith('[')) ? { vars: JSON.parse(t), html: '' } : evaluateEasyStaffJs(t);
+      const candidates = Array.isArray(vars) ? [vars] : Object.keys(vars).sort((a, b) => (/sede|edific/i.test(a) ? 0 : 1) - (/sede|edific/i.test(b) ? 0 : 1)).map((k) => vars[k]);
 
-      for (const candidate of candidates) {
-        if (!candidate) continue;
-
-        if (typeof candidate === 'string' && candidate.includes('<option')) {
-          const opts = parseOptionsHtml(candidate);
-          if (opts.length) return opts;
-        }
-
-        if (Array.isArray(candidate)) {
-          const items = candidate.filter((x) => x !== null && x !== undefined);
-          if (!items.length) continue;
-
-          if (Array.isArray(items[0]) && items[0].length >= 2) {
-            const parsed = items
-              .map((pair) => ({
-                id: String(pair[0] ?? '').trim(),
-                name: String(pair[1] ?? '').trim()
-              }))
-              .filter((o) => !isPlaceholderOption(o.id, o.name));
-            if (parsed.length) return parsed;
+      for (const c of candidates) {
+        if (!c) continue;
+        if (typeof c === 'string' && c.includes('<option')) { const o = parseOpts(c); if (o.length) return o; }
+        if (Array.isArray(c) && c.length) {
+          if (Array.isArray(c[0]) && c[0].length >= 2) {
+            const o = c.map((p) => ({ id: String(p[0] ?? '').trim(), name: String(p[1] ?? '').trim() })).filter((x) => !isPlaceholder(x.id, x.name));
+            if (o.length) return o;
           }
-
-          if (typeof items[0] === 'object' && !Array.isArray(items[0])) {
-            const sample = items[0];
-            const idKey = ['valore', 'value', 'codice', 'id', 'cod_sede', 'sede', 'key'].find((k) => k in sample);
-            const nameKey = ['etichetta', 'label', 'nome', 'descrizione', 'text', 'desc', 'titolo', 'name'].find((k) => k in sample);
-            if (idKey && nameKey) {
-              const parsed = items
-                .map((item) => ({
-                  id: String(item[idKey] ?? '').trim(),
-                  name: String(item[nameKey] ?? '').trim()
-                }))
-                .filter((o) => !isPlaceholderOption(o.id, o.name));
-              if (parsed.length) return parsed;
+          if (typeof c[0] === 'object' && c[0]) {
+            const idK = ['valore', 'value', 'codice', 'id', 'cod_sede', 'sede'].find((k) => k in c[0]);
+            const nmK = ['etichetta', 'label', 'nome', 'descrizione', 'text', 'desc'].find((k) => k in c[0]);
+            if (idK && nmK) {
+              const o = c.map((x) => ({ id: String(x[idK] ?? '').trim(), name: String(x[nmK] ?? '').trim() })).filter((x) => !isPlaceholder(x.id, x.name));
+              if (o.length) return o;
             }
           }
-        } else if (typeof candidate === 'object') {
-          const entries = Object.entries(candidate)
-            .filter(([, v]) => typeof v === 'string' || typeof v === 'number')
-            .map(([k, v]) => ({ id: String(k).trim(), name: String(v).trim() }))
-            .filter((o) => !isPlaceholderOption(o.id, o.name));
-          if (entries.length) return entries;
         }
       }
-
-      return [];
-    }
-
-    function parseJsonOrJs(rawText) {
-      const trimmed = (rawText || '').trim();
-      if (!trimmed) return {};
-      if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
-        return JSON.parse(trimmed);
-      }
-      return evaluateEasyStaffJs(trimmed).vars;
-    }
-
-    function extractBuildingsFromResponse(rawText) {
-      const trimmed = (rawText || '').trim();
-      if (!trimmed) return [];
-
-      if (trimmed.includes('<option') && !/\bvar\s+/.test(trimmed)) {
-        return parseOptionsHtml(trimmed);
-      }
-
-      if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
-        return extractBuildingsFromStructure(JSON.parse(trimmed));
-      }
-
-      const { vars, capturedHtml } = evaluateEasyStaffJs(trimmed);
-      const fromVars = extractBuildingsFromStructure(vars);
-      if (fromVars.length) return fromVars;
-      if (capturedHtml.includes('<option')) return parseOptionsHtml(capturedHtml);
-      return [];
+      return html.includes('<option') ? parseOpts(html) : [];
     }
 
     function parseEasyStaffGrid(rawText, fallbackBuilding) {
-      const trimmed = (rawText || '').trim();
-      if (!trimmed) return [];
-
-      const data = parseJsonOrJs(trimmed);
-
+      const data = parseJsonOrJs(rawText);
       const extractInterval = (c) => {
         if (!c || typeof c !== 'object') return [null, null];
         const s = toMin(c.ora_inizio ?? c.start ?? c.from ?? c.inizio ?? c.timestamp_inizio);
         const e = toMin(c.ora_fine ?? c.end ?? c.to ?? c.fine ?? c.timestamp_fine);
         if (s !== null && e !== null) return [s, e];
-
-        const rangeStr = String(c.orario ?? c.fascia ?? c.time ?? '');
-        const matches = rangeStr.match(/(\d{1,2}:\d{2})/g);
-        if (matches && matches.length >= 2) {
-          return [toMin(matches[0]), toMin(matches[1])];
-        }
-        return [null, null];
+        const m = String(c.orario ?? c.fascia ?? c.time ?? '').match(/(\d{1,2}:\d{2})/g);
+        return (m && m.length >= 2) ? [toMin(m[0]), toMin(m[1])] : [null, null];
       };
 
-      // Cerca la lista delle aule sotto tutte le chiavi note di EasyStaff
-      const preferredKeys = [
-        'aule', 'righe', 'rooms', 'area_aule', 'elenco_aule',
-        'rows', 'dati', 'griglia', 'risultati', 'items'
-      ];
-
+      const keys = ['aule', 'righe', 'rooms', 'area_aule', 'elenco_aule', 'rows', 'dati', 'griglia', 'risultati', 'items', 'area'];
       let rawRooms = null;
-      for (const k of preferredKeys) {
+      for (const k of keys) {
         const val = data[k] ?? data.data?.[k];
         if (val && typeof val === 'object') {
           const list = Array.isArray(val) ? val : Object.values(val);
-          if (list.length > 0) {
-            rawRooms = list;
-            break;
-          }
+          if (list.length) { rawRooms = list; break; }
         }
       }
 
-      // Scansione generica di eventuali altri array/oggetti nel JSON (esclusi giorni/fasce/ore)
       if (!rawRooms && data && typeof data === 'object') {
-        const ignoreKeys = new Set(['giorni', 'fasce', 'ore', 'orari', 'intestazioni', 'headers']);
+        const ignore = new Set(['giorni', 'fasce', 'ore', 'orari', 'intestazioni', 'headers']);
         for (const [k, val] of Object.entries(data)) {
-          if (ignoreKeys.has(k.toLowerCase()) || !val || typeof val !== 'object') continue;
+          if (ignore.has(k.toLowerCase()) || !val || typeof val !== 'object') continue;
           const list = Array.isArray(val) ? val : Object.values(val);
-          if (
-            list.length > 0 &&
-            typeof list[0] === 'object' &&
-            list[0] !== null &&
-            ('nome' in list[0] || 'codice' in list[0] || 'nome_aula' in list[0] ||
-             'codice_aula' in list[0] || 'aula' in list[0] || 'etichetta' in list[0] ||
-             'descrizione' in list[0])
-          ) {
-            rawRooms = list;
-            break;
+          if (list.length && typeof list[0] === 'object' && list[0] &&
+              ('nome' in list[0] || 'codice' in list[0] || 'nome_aula' in list[0] || 'codice_aula' in list[0] || 'aula' in list[0] || 'etichetta' in list[0])) {
+            rawRooms = list; break;
           }
         }
       }
 
-      const cells = Array.isArray(data.celle)
-        ? data.celle
-        : Array.isArray(data.events)
-          ? data.events
-          : Array.isArray(data.occupazioni)
-            ? data.occupazioni
-            : Array.isArray(data.impegni)
-              ? data.impegni
-              : [];
-
-      // Fallback: se il backend restituisce solo le celle occupate senza l'elenco aule
-      if ((!rawRooms || !rawRooms.length) && cells.length > 0) {
-        const byRoom = new Map();
-        for (const c of cells) {
-          const code = String(c.codice_aula ?? c.id_aula ?? c.aula ?? c.nome_aula ?? '').trim();
-          const name = String(c.nome_aula ?? c.aula ?? code).trim();
-          if (!code && !name) continue;
-          const key = code || name;
-          if (!byRoom.has(key)) {
-            byRoom.set(key, {
-              code: key,
-              name: name || key,
-              cap: c.capienza ?? null,
-              busy: [],
-              bId: String(c.codice_sede ?? c.sede ?? fallbackBuilding?.id ?? 'default'),
-              bName: String(c.nome_sede ?? fallbackBuilding?.name ?? 'Sede UniPD')
-            });
-          }
-          const interval = extractInterval(c);
-          if (interval[0] !== null && interval[1] !== null && interval[1] > interval[0]) {
-            byRoom.get(key).busy.push(interval);
-          }
-        }
-        return Array.from(byRoom.values());
-      }
-
+      const cells = Array.isArray(data.celle) ? data.celle : Array.isArray(data.events) ? data.events : Array.isArray(data.occupazioni) ? data.occupazioni : [];
       if (!rawRooms || !rawRooms.length) return [];
 
       return rawRooms.map((item, idx) => {
-        const r = item && typeof item.aula === 'object' && item.aula !== null
-          ? { ...item, ...item.aula }
-          : item;
-
-        const ids = new Set(
-          [
-            r.codice, r.id, r.codice_aula, r.id_aula,
-            r.nome, r.nome_aula, r.label, r.etichetta, r.valore, String(idx)
-          ]
-            .filter((v) => v !== null && v !== undefined && String(v).trim() !== '')
-            .map((v) => String(v).trim())
-        );
+        const r = (item && typeof item.aula === 'object' && item.aula) ? { ...item, ...item.aula } : item;
+        const ids = new Set([r.codice, r.id, r.codice_aula, r.id_aula, r.nome, r.nome_aula, r.label, r.etichetta, r.valore, String(idx)]
+          .filter((v) => v != null && String(v).trim() !== '').map((v) => String(v).trim()));
 
         const code = String(r.codice ?? r.id ?? r.codice_aula ?? r.id_aula ?? r.valore ?? r.nome ?? idx);
         const name = String(r.nome ?? r.nome_aula ?? r.label ?? r.etichetta ?? r.descrizione ?? code);
         const cap = r.capienza ?? r.posti ?? r.capacity ?? null;
-        const bId = String(r.codice_sede ?? r.sede_id ?? r.id_sede ?? r.sede ?? fallbackBuilding?.id ?? 'default');
-        const bName = String(r.nome_sede ?? r.desc_sede ?? r.edificio ?? r.gruppo ?? r.sede_nome ?? fallbackBuilding?.name ?? 'Sede UniPD');
-
-        const nested = Array.isArray(r.celle)
-          ? r.celle
-          : Array.isArray(r.occupazioni)
-            ? r.occupazioni
-            : Array.isArray(r.events)
-              ? r.events
-              : Array.isArray(r.impegni)
-                ? r.impegni
-                : [];
-
-        const matchedCells = nested.length
-          ? nested
-          : cells.filter((c) => {
-              const cRoom = String(
-                c.codice_aula ?? c.aula ?? c.id_aula ?? c.room ?? c.resourceId ?? c.row ?? ''
-              ).trim();
-              return cRoom !== '' && ids.has(cRoom);
-            });
-
-        const busy = matchedCells
-          .map(extractInterval)
-          .filter(([s, e]) => s !== null && e !== null && e > s);
-
-        return { code, name, cap, busy, bId, bName };
+        const nested = Array.isArray(r.celle) ? r.celle : Array.isArray(r.occupazioni) ? r.occupazioni : Array.isArray(r.events) ? r.events : [];
+        const matched = nested.length ? nested : cells.filter((c) => ids.has(String(c.codice_aula ?? c.aula ?? c.id_aula ?? c.room ?? c.resourceId ?? c.row ?? '').trim()));
+        const busy = matched.map(extractInterval).filter(([s, e]) => s !== null && e !== null && e > s);
+        return { code, name, cap, busy };
       });
     }
 
     async function initMetadata() {
       setStatus('loading', 'Recupero elenco edifici UniPD...');
       showAlert(null);
-
       try {
         const html = await workerFetch('/?view=rooms&include=rooms&_lang=it');
         const doc = new DOMParser().parseFromString(html, 'text/html');
-
         const baseFields = {};
         doc.querySelectorAll('input[name], select[name]').forEach((el) => {
-          if (el.name && el.type !== 'submit' && el.type !== 'button') {
-            baseFields[el.name] = el.value ?? '';
-          }
+          if (el.name && el.type !== 'submit' && el.type !== 'button') baseFields[el.name] = el.value ?? '';
         });
-
-        const sedeSelect = doc.querySelector('#rooms_sede, select[name="sede"], select[name="rooms_sede"]');
-        if (sedeSelect && sedeSelect.name) {
-          state.buildingFieldName = sedeSelect.name;
-        }
-
-        const scriptText = Array.from(doc.querySelectorAll('script')).map((s) => s.textContent).join('\n');
-        const aaMatch = scriptText.match(/\baa\s*[:=]\s*['"]([^'"]+)['"]/i);
+        const sedeSel = doc.querySelector('#rooms_sede, select[name="sede"], select[name="rooms_sede"]');
+        if (sedeSel?.name) state.buildingFieldName = sedeSel.name;
+        const aaMatch = Array.from(doc.querySelectorAll('script')).map((s) => s.textContent).join('\n').match(/\baa\s*[:=]\s*['"]([^'"]+)['"]/i);
         if (aaMatch && !baseFields.aa) baseFields.aa = aaMatch[1];
-
         state.baseFields = baseFields;
 
-        let buildings = [];
-        if (sedeSelect) {
-          buildings = Array.from(sedeSelect.options)
-            .map((o) => ({ id: (o.value || '').trim(), name: o.textContent.trim() }))
-            .filter((o) => !isPlaceholderOption(o.id, o.name));
-        }
-
-        let lastComboDebug = '';
+        let buildings = sedeSel ? Array.from(sedeSel.options).map((o) => ({ id: (o.value || '').trim(), name: o.textContent.trim() })).filter((o) => !isPlaceholder(o.id, o.name)) : [];
         if (!buildings.length) {
-          const comboPayloads = [
+          for (const payload of [
             { ...baseFields, sw: 'rooms_', page: 'rooms', _lang: 'it' },
-            { ...baseFields, sw: 'rooms_', view: 'rooms', include: 'rooms', _lang: 'it' },
-            { ...baseFields, sw: 'rooms', page: 'rooms', _lang: 'it' },
-            { ...baseFields, vista: 'rooms', _lang: 'it' }
-          ];
-
-          for (const payload of comboPayloads) {
-            try {
-              const comboRaw = await workerFetch('/combo_call.php', {
-                method: 'POST',
-                headers: {
-                  'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
-                  'X-Requested-With': 'XMLHttpRequest'
-                },
-                body: new URLSearchParams(payload).toString()
-              });
-              lastComboDebug = comboRaw.slice(0, 260);
-              buildings = extractBuildingsFromResponse(comboRaw);
-              if (buildings.length) break;
-            } catch (e) {
-              lastComboDebug = `${e.message} | ${lastComboDebug}`;
-            }
+            { ...baseFields, sw: 'rooms_', view: 'rooms', include: 'rooms', _lang: 'it' }
+          ]) {
+            const comboRaw = await workerFetch('/combo_call.php', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', 'X-Requested-With': 'XMLHttpRequest' },
+              body: new URLSearchParams(payload).toString()
+            });
+            buildings = extractBuildings(comboRaw);
+            if (buildings.length) break;
           }
         }
-
-        if (!buildings.length) {
-          throw new Error(
-            `Impossibile ottenere l'elenco edifici da <code>combo_call.php</code>. Risposta: <code>${esc(lastComboDebug || 'vuota')}</code>`
-          );
-        }
+        if (!buildings.length) throw new Error('Nessun edificio trovato in combo_call.php');
 
         buildings.sort((a, b) => a.name.localeCompare(b.name, 'it'));
         state.buildings = buildings;
-
-        const sel = $('f-building');
-        sel.innerHTML = `<option value="__ALL__">Tutti gli edifici (${buildings.length})</option>` +
+        $('f-building').innerHTML = `<option value="__ALL__">Tutti gli edifici (${buildings.length})</option>` +
           buildings.map((b) => `<option value="${esc(b.id)}">${esc(b.name)}</option>`).join('');
-
         return true;
       } catch (err) {
         setStatus('error', 'Errore lettura edifici');
-        showAlert(`<strong>Attenzione:</strong> ${err.message}`);
+        showAlert(`<strong>Attenzione:</strong> ${esc(err.message)}`);
         return false;
       }
     }
 
     async function detectGridPayload(itDate) {
-      const sampleBuilding =
-        state.buildings.find((b) => /paolotti|fisica|archimede|polo/i.test(b.name)) ||
-        state.buildings[0];
-
+      const sample = state.buildings.find((b) => /paolotti|fisica|archimede|polo/i.test(b.name)) || state.buildings[0];
       const candidates = [
-        {
-          ...state.baseFields,
-          form_type: 'rooms',
-          sw: 'rooms_',
-          view: 'rooms',
-          include: 'rooms',
-          _lang: 'it',
-          sede: sampleBuilding.id,
-          aula: '',
-          date: itDate,
-          all_events: '0'
-        },
-        {
-          ...state.baseFields,
-          form_type: 'rooms',
-          sede: sampleBuilding.id,
-          aula: 'all',
-          date: itDate,
-          _lang: 'it'
-        },
-        {
-          ...state.baseFields,
-          form_type: 'rooms',
-          sede: sampleBuilding.id,
-          date: itDate,
-          _lang: 'it'
-        },
-        {
-          ...state.baseFields,
-          sw: 'rooms_',
-          sede: sampleBuilding.id,
-          rooms_sede: sampleBuilding.id,
-          date: itDate,
-          rooms_date: itDate,
-          _lang: 'it'
-        }
+        { ...state.baseFields, form_type: 'rooms', sw: 'rooms_', view: 'rooms', include: 'rooms', _lang: 'it', sede: sample.id, aula: '', date: itDate, all_events: '0' },
+        { ...state.baseFields, form_type: 'rooms', sede: sample.id, aula: 'all', date: itDate, _lang: 'it' },
+        { ...state.baseFields, form_type: 'rooms', sede: sample.id, date: itDate, _lang: 'it' }
       ];
 
-      let debugSummary = '';
+      let debug = '';
       for (const extra of candidates) {
+        const rawText = await workerFetch('/grid_call.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', 'X-Requested-With': 'XMLHttpRequest' },
+          body: new URLSearchParams(extra).toString()
+        });
+        const rooms = parseEasyStaffGrid(rawText, sample);
+        if (rooms.length > 0) { state.workingGridExtra = extra; return true; }
+
         try {
-          const rawText = await workerFetch('/grid_call.php', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
-              'X-Requested-With': 'XMLHttpRequest'
-            },
-            body: new URLSearchParams(extra).toString()
-          });
-
-          const rooms = parseEasyStaffGrid(rawText, sampleBuilding);
-          if (rooms.length > 0) {
-            state.workingGridExtra = extra;
-            return true;
-          }
-
-          try {
-            const parsed = parseJsonOrJs(rawText);
-            const keys = Object.keys(parsed);
-            const tail = rawText.replace(/"giorni"\s*:\s*\[[^\]]*\]\s*,?/g, '').slice(0, 320);
-            debugSummary = `ID sede inviato: <code>${esc(sampleBuilding.id)}</code> • Chiavi JSON: <code>${esc(keys.join(', '))}</code> • Dettaglio: <code>${esc(tail)}</code>`;
-          } catch (_) {
-            debugSummary = rawText.slice(0, 320);
-          }
-        } catch (e) {
-          debugSummary = e.message;
-        }
+          const parsed = parseJsonOrJs(rawText);
+          const keys = Object.keys(parsed);
+          const tail = rawText.replace(/"giorni"\s*:\s*\[[^\]]*\]\s*,?/g, '').slice(0, 320);
+          debug = `ID sede: <code>${esc(sample.id)}</code> • Chiavi JSON: <code>${esc(keys.join(', '))}</code> • Dettaglio: <code>${esc(tail)}</code>`;
+        } catch (_) { debug = rawText.slice(0, 320); }
       }
-
-      throw new Error(
-        `<code>grid_call.php</code> non ha restituito aule per <strong>${esc(sampleBuilding.name)}</strong>.<br>${debugSummary}`
-      );
+      throw new Error(`<code>grid_call.php</code> non ha restituito aule per <strong>${esc(sample.name)}</strong>.<br>${debug}`);
     }
 
     async function fetchBuildingSchedule(building, itDate) {
       const payload = {
         ...(state.workingGridExtra || state.baseFields),
-        form_type: 'rooms',
-        view: 'rooms',
-        include: 'rooms',
-        _lang: 'it',
-        sede: building.id,
-        [state.buildingFieldName]: building.id,
-        date: itDate,
-        rooms_date: itDate
+        form_type: 'rooms', view: 'rooms', include: 'rooms', _lang: 'it',
+        sede: building.id, [state.buildingFieldName]: building.id, date: itDate, rooms_date: itDate
       };
-
       const rawText = await workerFetch('/grid_call.php', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
-          'X-Requested-With': 'XMLHttpRequest'
-        },
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', 'X-Requested-With': 'XMLHttpRequest' },
         body: new URLSearchParams(payload).toString()
       });
-
-      const rooms = parseEasyStaffGrid(rawText, building);
-      return { ...building, rooms };
+      return { ...building, rooms: parseEasyStaffGrid(rawText, building) };
     }
 
     async function loadSchedule() {
@@ -1017,54 +446,34 @@
         if (!ok || myToken !== state.scanToken) return;
       }
 
-      const isoDate = $('f-date').value;
-      const itDate = toItDate(isoDate);
-
+      const itDate = toItDate($('f-date').value);
       if (!state.workingGridExtra) {
         setStatus('loading', 'Verifica formato griglia UniPD...');
-        try {
-          await detectGridPayload(itDate);
-        } catch (err) {
-          setStatus('error', 'Errore lettura griglia');
-          showAlert(`<strong>Attenzione:</strong> ${err.message}`);
-          return;
-        }
+        try { await detectGridPayload(itDate); }
+        catch (err) { setStatus('error', 'Errore lettura griglia'); showAlert(`<strong>Attenzione:</strong> ${err.message}`); return; }
         if (myToken !== state.scanToken) return;
       }
 
       const selectedId = $('f-building').value;
-      const targets = selectedId === '__ALL__'
-        ? state.buildings
-        : state.buildings.filter((b) => b.id === selectedId);
-
+      const targets = selectedId === '__ALL__' ? state.buildings : state.buildings.filter((b) => b.id === selectedId);
       state.loadedData = [];
       $('results').innerHTML = '';
 
-      const pWrap = $('progress-wrap');
-      const pBar = $('progress-bar');
-      pWrap.style.display = 'block';
-      pBar.style.width = '5%';
+      const pWrap = $('progress-wrap'), pBar = $('progress-bar');
+      pWrap.style.display = 'block'; pBar.style.width = '5%';
 
-      const BATCH_SIZE = 6;
-      for (let i = 0; i < targets.length; i += BATCH_SIZE) {
+      for (let i = 0; i < targets.length; i += 6) {
         if (myToken !== state.scanToken) return;
-
-        const chunk = targets.slice(i, i + BATCH_SIZE);
-        setStatus('loading', `Analisi edifici: ${Math.min(i + BATCH_SIZE, targets.length)} / ${targets.length}...`);
-
-        const results = await Promise.all(
-          chunk.map((b) => fetchBuildingSchedule(b, itDate).catch(() => ({ ...b, rooms: [] })))
-        );
-
+        const chunk = targets.slice(i, i + 6);
+        setStatus('loading', `Analisi edifici: ${Math.min(i + 6, targets.length)} / ${targets.length}...`);
+        const res = await Promise.all(chunk.map((b) => fetchBuildingSchedule(b, itDate).catch(() => ({ ...b, rooms: [] }))));
         if (myToken !== state.scanToken) return;
-        state.loadedData.push(...results);
+        state.loadedData.push(...res);
         pBar.style.width = `${Math.round(((i + chunk.length) / targets.length) * 100)}%`;
         render();
       }
 
-      setTimeout(() => {
-        if (myToken === state.scanToken) pWrap.style.display = 'none';
-      }, 300);
+      setTimeout(() => { if (myToken === state.scanToken) pWrap.style.display = 'none'; }, 300);
       setStatus('', `Aggiornato (${itDate})`);
       render();
     }
@@ -1075,21 +484,69 @@
       const onlyAtTime = $('f-only-time').checked;
       const targetMin = toMin($('f-time').value);
       const totalSpan = DAY_END - DAY_START;
-
       let totalFreeRooms = 0;
 
-      const filteredBuildings = state.loadedData
-        .map((b) => {
-          const buildingMatch = !query || b.name.toLowerCase().includes(query);
-          const freeRooms = b.rooms
-            .map((r) => {
-              const slots = computeFreeSlots(r.busy, minGap);
-              const activeSlot = targetMin !== null
-                ? slots.find(([s, e]) => targetMin >= s && targetMin < e)
-                : null;
-              return { ...r, slots, activeSlot };
-            })
-            .filter((r) => {
-              if (!r.slots.length) return false;
-              if (onlyAtTime && !r.activeSlot) return false;
-              if (!buildingMatch && !
+      const filtered = state.loadedData.map((b) => {
+        const bMatch = !query || b.name.toLowerCase().includes(query);
+        const freeRooms = b.rooms.map((r) => {
+          const slots = computeFreeSlots(r.busy, minGap);
+          const activeSlot = targetMin !== null ? slots.find(([s, e]) => targetMin >= s && targetMin < e) : null;
+          return { ...r, slots, activeSlot };
+        }).filter((r) => r.slots.length && (!onlyAtTime || r.activeSlot) && (bMatch || r.name.toLowerCase().includes(query)));
+        totalFreeRooms += freeRooms.length;
+        return { ...b, freeRooms };
+      }).filter((b) => b.freeRooms.length > 0);
+
+      $('summary-counter').textContent = state.loadedData.length
+        ? `${totalFreeRooms} ${totalFreeRooms === 1 ? 'aula libera' : 'aule libere'} in ${filtered.length} ${filtered.length === 1 ? 'edificio' : 'edifici'}`
+        : '';
+
+      if (!filtered.length) {
+        $('results').innerHTML = `<div class="empty-state">Nessuna aula libera trovata per i filtri impostati.<br><span style="font-size:0.82rem;">Prova a ridurre la durata minima o a deselezionare il filtro sull'orario singolo.</span></div>`;
+        return;
+      }
+
+      $('results').innerHTML = filtered.map((b) => `
+        <section class="building-card">
+          <div class="building-header">
+            <div class="building-title">${esc(b.name)}</div>
+            <div class="count-pill">${b.freeRooms.length} ${b.freeRooms.length === 1 ? 'aula libera' : 'aule libere'}</div>
+          </div>
+          ${b.freeRooms.map((r) => `
+            <div class="room-row">
+              <div>
+                <div class="room-name">${esc(r.name)}</div>
+                ${r.cap ? `<div class="room-meta">Capienza: ${esc(r.cap)} posti</div>` : ''}
+                ${r.activeSlot ? `<div class="now-badge">Libera fino alle ${fromMin(r.activeSlot[1])}</div>` : ''}
+              </div>
+              <div class="slots-area">
+                <div class="timeline" title="Barra giornata 08:00 – 19:30 (verde = libera)">
+                  ${r.slots.map(([s, e]) => `<div class="timeline-free" style="left:${(((s - DAY_START) / totalSpan) * 100).toFixed(2)}%;width:${(((e - s) / totalSpan) * 100).toFixed(2)}%;"></div>`).join('')}
+                </div>
+                <div class="timeline-labels"><span>08:00</span><span>11:00</span><span>14:00</span><span>17:00</span><span>19:30</span></div>
+                <div class="chips-wrap">${r.slots.map(([s, e]) => `<span class="slot-chip">${fromMin(s)} – ${fromMin(e)}</span>`).join('')}</div>
+              </div>
+            </div>
+          `).join('')}
+        </section>
+      `).join('');
+    }
+
+    const now = new Date();
+    $('f-date').value = toIsoDate(now);
+    $('f-time').value = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+    $('btn-today').onclick = () => { $('f-date').value = toIsoDate(new Date()); loadSchedule(); };
+    $('btn-tomorrow').onclick = () => { const t = new Date(); t.setDate(t.getDate() + 1); $('f-date').value = toIsoDate(t); loadSchedule(); };
+    $('f-date').onchange = loadSchedule;
+    $('f-building').onchange = loadSchedule;
+    $('btn-reload').onclick = () => { state.buildings = []; state.workingGridExtra = null; loadSchedule(); };
+    $('f-search').oninput = render;
+    $('f-mingap').onchange = render;
+    $('f-only-time').onchange = render;
+    $('f-time').oninput = () => { if ($('f-only-time').checked) render(); };
+
+    loadSchedule();
+  </script>
+</body>
+</html>
