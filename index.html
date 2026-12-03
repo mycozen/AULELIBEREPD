@@ -200,9 +200,13 @@
 
     const toMin = (t) => {
       if (t == null || t === '') return null;
-      if (typeof t === 'number') {
-        if (t > 100000) { const dt = new Date(t < 1e12 ? t * 1000 : t); return dt.getHours() * 60 + dt.getMinutes(); }
-        return t;
+      if (typeof t === 'number' || /^\d{9,}$/.test(String(t).trim())) {
+        const num = Number(t);
+        if (num > 100000) {
+          const dt = new Date(num < 1e12 ? num * 1000 : num);
+          return dt.getHours() * 60 + dt.getMinutes();
+        }
+        return num;
       }
       const m = String(t).match(/(\d{1,2}):(\d{2})/);
       return m ? parseInt(m[1], 10) * 60 + parseInt(m[2], 10) : null;
@@ -211,7 +215,12 @@
     const setStatus = (type, text) => { $('status-dot').className = `dot ${type}`; $('status-text').textContent = text; };
     const showAlert = (html) => { const b = $('alert-box'); b.style.display = html ? 'block' : 'none'; b.innerHTML = html || ''; };
 
-    const state = { buildings: [], roomsByBuilding: {}, academicYear: '', workingGridTemplate: null, loadedData: [], scanToken: 0 };
+    window.addEventListener('error', (e) => {
+      setStatus('error', 'Errore script');
+      showAlert(`<strong>Errore JS:</strong> ${esc(e.message)}`);
+    });
+
+    const state = { buildings: [], roomsByBuilding: {}, workingRequest: null, loadedData: [], scanToken: 0 };
 
     async function workerFetch(pathAndQuery, options = {}) {
       const proxyUrl = `${WORKER_URL.replace(/\/+$/, '')}/?url=${encodeURIComponent(BASE_URL + pathAndQuery)}`;
@@ -264,7 +273,14 @@
       let buildings = [];
       const roomsByBuilding = {};
 
-      // 1. Estrae sedi/edifici
+      const normalizeRoomList = (arr) => (Array.isArray(arr) ? arr : Object.values(arr || {})).map((item) => {
+        if (Array.isArray(item)) return { code: String(item[0] ?? '').trim(), name: String(item[1] ?? item[0] ?? '').trim(), cap: item[2] ?? null };
+        if (!item || typeof item !== 'object') return null;
+        const code = String(item.valore ?? item.codice ?? item.room_code ?? item.codice_aula ?? item.id ?? '').trim();
+        const name = String(item.etichetta ?? item.label ?? item.nome ?? item.room_name ?? item.descrizione ?? code).trim();
+        return { code, name, cap: item.capienza ?? item.capacity ?? item.posti ?? null };
+      }).filter((r) => r && !isPlaceholder(r.code, r.name));
+
       const sedeKeys = [...keys.filter((k) => /sede|sedi|edific/i.test(k)), ...keys];
       for (const k of sedeKeys) {
         const c = vars[k];
@@ -276,89 +292,164 @@
           const idK = ['valore', 'value', 'codice', 'id', 'cod_sede', 'sede'].find((x) => x in c[0]);
           const nmK = ['etichetta', 'label', 'nome', 'descrizione', 'text', 'desc'].find((x) => x in c[0]);
           if (idK && nmK) {
-            const list = c.map((x) => ({ id: String(x[idK] ?? '').trim(), name: String(x[nmK] ?? '').trim() })).filter((x) => !isPlaceholder(x.id, x.name));
+            const list = [];
+            for (const x of c) {
+              const id = String(x[idK] ?? '').trim();
+              const name = String(x[nmK] ?? '').trim();
+              if (isPlaceholder(id, name)) continue;
+              list.push({ id, name });
+              const nestedRooms = x.elenco_aule || x.aule || x.rooms;
+              if (nestedRooms) {
+                const parsedRooms = normalizeRoomList(nestedRooms);
+                if (parsedRooms.length) roomsByBuilding[id] = parsedRooms;
+              }
+            }
             if (list.length) { buildings = list; break; }
           }
         }
       }
 
-      // 2. Estrae eventuali aule già mappate per sede dentro combo_call.php
       for (const k of keys.filter((x) => /aul|room/i.test(x))) {
         const val = vars[k];
-        if (!val || typeof val !== 'object') continue;
-        if (!Array.isArray(val)) {
-          for (const [sedeId, arr] of Object.entries(val)) {
-            if (!Array.isArray(arr)) continue;
-            roomsByBuilding[sedeId] = arr.map((item) => {
-              if (Array.isArray(item)) return { code: String(item[0]).trim(), name: String(item[1] ?? item[0]).trim(), cap: item[2] ?? null };
-              const code = String(item.valore ?? item.codice ?? item.id ?? '').trim();
-              const name = String(item.etichetta ?? item.nome ?? item.label ?? code).trim();
-              return { code, name, cap: item.capienza ?? item.posti ?? null };
-            }).filter((r) => !isPlaceholder(r.code, r.name));
-          }
+        if (!val || typeof val !== 'object' || Array.isArray(val)) continue;
+        for (const [sedeId, arr] of Object.entries(val)) {
+          const parsedRooms = normalizeRoomList(arr);
+          if (parsedRooms.length && !roomsByBuilding[sedeId]) roomsByBuilding[sedeId] = parsedRooms;
         }
       }
 
       return { buildings, roomsByBuilding };
     }
 
-    function parseEasyStaffGrid(rawText, building) {
+    function extractInterval(ev) {
+      if (!ev || typeof ev !== 'object') return [null, null];
+      const sStr = ev.from ?? ev.ora_inizio ?? ev.start ?? ev.inizio ?? ev.start_time ?? ev.from_hour;
+      const eStr = ev.to ?? ev.ora_fine ?? ev.end ?? ev.fine ?? ev.end_time ?? ev.to_hour;
+      let s = toMin(sStr);
+      let e = toMin(eStr);
+      if (s === null || e === null) {
+        const range = String(ev.orario ?? ev.fascia ?? ev.time ?? '').match(/(\d{1,2}:\d{2})/g);
+        if (range && range.length >= 2) { s = toMin(range[0]); e = toMin(range[1]); }
+      }
+      if (s === null || e === null) {
+        s = toMin(ev.timestamp_from ?? ev.timestamp_inizio ?? ev.ut_from);
+        e = toMin(ev.timestamp_to ?? ev.timestamp_fine ?? ev.ut_to);
+      }
+      return (s !== null && e !== null && e > s) ? [s, e] : [null, null];
+    }
+
+    function parseRoomsResponse(rawText, building, expectedItDate) {
       const data = parseJsonOrJs(rawText);
-      const extractInterval = (c) => {
-        if (!c || typeof c !== 'object') return [null, null];
-        const s = toMin(c.ora_inizio ?? c.start ?? c.from ?? c.inizio ?? c.timestamp_inizio);
-        const e = toMin(c.ora_fine ?? c.end ?? c.to ?? c.fine ?? c.timestamp_fine);
-        if (s !== null && e !== null) return [s, e];
-        const m = String(c.orario ?? c.fascia ?? c.time ?? '').match(/(\d{1,2}:\d{2})/g);
-        return (m && m.length >= 2) ? [toMin(m[0]), toMin(m[1])] : [null, null];
+      if (!data || typeof data !== 'object') return [];
+
+      const roomsMap = new Map();
+      const aliasToCode = new Map();
+
+      const registerRoom = (raw, keyHint) => {
+        if (!raw || typeof raw !== 'object') return;
+        const code = String(raw.room_code ?? raw.codice_aula ?? raw.CodiceAula ?? raw.codice ?? raw.code ?? raw.valore ?? raw.id ?? keyHint ?? '').trim();
+        const name = String(raw.room_name ?? raw.nome_aula ?? raw.NomeAula ?? raw.nome ?? raw.name ?? raw.etichetta ?? raw.label ?? raw.descrizione ?? code).trim();
+        if (!code && !name) return;
+        const finalCode = code || name;
+        const cap = raw.capacity ?? raw.capienza ?? raw.posti ?? raw.cap ?? null;
+        if (!roomsMap.has(finalCode)) {
+          roomsMap.set(finalCode, { code: finalCode, name: name || finalCode, cap, busy: [] });
+        }
+        [finalCode, name, keyHint, raw.room_code, raw.codice_aula, raw.CodiceAula, raw.codice, raw.id, raw.nome_aula, raw.room_name]
+          .filter((v) => v != null && String(v).trim() !== '')
+          .forEach((v) => aliasToCode.set(String(v).trim(), finalCode));
       };
 
-      const keys = ['aule', 'righe', 'rooms', 'area_aule', 'elenco_aule', 'rows', 'dati', 'griglia', 'risultati', 'items'];
-      let rawRooms = null;
-      for (const k of keys) {
-        const val = data[k] ?? data.data?.[k];
-        if (val && typeof val === 'object') {
-          const list = Array.isArray(val) ? val : Object.values(val);
-          if (list.length) { rawRooms = list; break; }
+      const isRoomObj = (o) => o && typeof o === 'object' && !Array.isArray(o) &&
+        ('room_name' in o || 'nome_aula' in o || 'NomeAula' in o || 'room_code' in o || 'codice_aula' in o || 'nome' in o || 'capacity' in o || 'capienza' in o);
+
+      // 1. Estrae le aule da area_rooms / rooms / aule / table
+      const collectRooms = (container) => {
+        if (!container || typeof container !== 'object') return;
+        if (Array.isArray(container)) {
+          container.forEach((item, idx) => {
+            if (isRoomObj(item)) registerRoom(item, String(idx));
+            else if (item && typeof item === 'object' && item.aula) registerRoom({ ...item, ...item.aula }, String(idx));
+          });
+          return;
         }
+        for (const [k, v] of Object.entries(container)) {
+          if (isRoomObj(v)) registerRoom(v, k);
+          else if (v && typeof v === 'object' && !Array.isArray(v)) {
+            // Livello intermedio (es. area_rooms[sedeId][roomCode])
+            Object.entries(v).forEach(([k2, v2]) => { if (isRoomObj(v2)) registerRoom(v2, k2); });
+          }
+        }
+      };
+
+      collectRooms(data.area_rooms);
+      collectRooms(data.rooms);
+      collectRooms(data.aule);
+      collectRooms(data.elenco_aule);
+
+      if (!roomsMap.size && state.roomsByBuilding[building.id]?.length) {
+        state.roomsByBuilding[building.id].forEach((r) => registerRoom(r, r.code));
       }
 
-      const cells = Array.isArray(data.celle) ? data.celle : Array.isArray(data.events) ? data.events : Array.isArray(data.occupazioni) ? data.occupazioni : [];
-      const fallbackRooms = state.roomsByBuilding[building.id] || [];
+      // 2. Associa gli eventi occupati alle rispettive aule
+      const addEvent = (ev, roomKeyHint) => {
+        if (!ev || typeof ev !== 'object') return;
+        const evDate = ev.data ?? ev.date ?? ev.Data;
+        if (evDate && expectedItDate && /^\d{2}-\d{2}-\d{4}$/.test(String(evDate)) && String(evDate) !== expectedItDate) return;
+        const interval = extractInterval(ev);
+        if (!interval[0] && interval[0] !== 0) return;
 
-      if ((!rawRooms || !rawRooms.length) && fallbackRooms.length) {
-        rawRooms = fallbackRooms;
-      }
+        const candidates = [
+          ev.CodiceAula, ev.room_code, ev.codice_aula, ev.id_aula, ev.aula, ev.room, ev.NomeAula, ev.room_name, ev.nome_aula, roomKeyHint
+        ].filter((v) => v != null && String(v).trim() !== '').map((v) => String(v).trim());
 
-      if (!rawRooms || !rawRooms.length) return [];
+        let targetCode = null;
+        for (const c of candidates) {
+          if (aliasToCode.has(c)) { targetCode = aliasToCode.get(c); break; }
+        }
+        if (!targetCode && candidates.length) {
+          targetCode = candidates[0];
+          const label = String(ev.NomeAula ?? ev.room_name ?? ev.nome_aula ?? targetCode).trim();
+          registerRoom({ room_code: targetCode, room_name: label }, targetCode);
+        }
+        if (targetCode && roomsMap.has(targetCode)) {
+          roomsMap.get(targetCode).busy.push(interval);
+        }
+      };
 
-      return rawRooms.map((item, idx) => {
-        const r = (item && typeof item.aula === 'object' && item.aula) ? { ...item, ...item.aula } : item;
-        const ids = new Set([r.code, r.codice, r.id, r.codice_aula, r.id_aula, r.nome, r.nome_aula, r.label, r.etichetta, r.valore, String(idx)]
-          .filter((v) => v != null && String(v).trim() !== '').map((v) => String(v).trim()));
+      const walkEvents = (node, hint) => {
+        if (!node || typeof node !== 'object') return;
+        if (Array.isArray(node)) {
+          node.forEach((ev) => addEvent(ev, hint));
+          return;
+        }
+        // Oggetto evento singolo o mappa roomCode -> [eventi] / sede -> roomCode -> [eventi]
+        const [s, e] = extractInterval(node);
+        if (s !== null && e !== null) {
+          addEvent(node, hint);
+          return;
+        }
+        for (const [k, v] of Object.entries(node)) {
+          walkEvents(v, k);
+        }
+      };
 
-        const code = String(r.code ?? r.codice ?? r.id ?? r.codice_aula ?? r.id_aula ?? r.valore ?? r.nome ?? idx);
-        const name = String(r.name ?? r.nome ?? r.nome_aula ?? r.label ?? r.etichetta ?? r.descrizione ?? code);
-        const cap = r.cap ?? r.capienza ?? r.posti ?? r.capacity ?? null;
-        const nested = Array.isArray(r.celle) ? r.celle : Array.isArray(r.occupazioni) ? r.occupazioni : Array.isArray(r.events) ? r.events : [];
-        const matched = nested.length ? nested : cells.filter((c) => ids.has(String(c.codice_aula ?? c.aula ?? c.id_aula ?? c.room ?? c.resourceId ?? c.row ?? '').trim()));
-        const busy = matched.map(extractInterval).filter(([s, e]) => s !== null && e !== null && e > s);
-        return { code, name, cap, busy };
-      });
+      walkEvents(data.events, null);
+      walkEvents(data.table, null);
+      walkEvents(data.celle, null);
+      walkEvents(data.occupazioni, null);
+
+      return Array.from(roomsMap.values());
     }
 
     async function initMetadata() {
       setStatus('loading', 'Recupero elenco edifici UniPD...');
       showAlert(null);
       try {
-        const html = await workerFetch('/?view=rooms&include=rooms&_lang=it');
-        const aaMatch = html.match(/\baa\s*[:=]\s*['"]([^'"]+)['"]/i);
-        state.academicYear = aaMatch ? aaMatch[1] : '';
-
         const comboRaw = await workerFetch('/combo_call.php', {
           method: 'POST',
           headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', 'X-Requested-With': 'XMLHttpRequest' },
-          body: new URLSearchParams({ sw: 'rooms_', page: 'rooms', _lang: 'it', ...(state.academicYear ? { aa: state.academicYear } : {}) }).toString()
+          body: new URLSearchParams({ sw: 'rooms_', page: 'rooms', _lang: 'it' }).toString()
         });
 
         const { buildings, roomsByBuilding } = extractComboMetadata(comboRaw);
@@ -378,54 +469,48 @@
       }
     }
 
-    async function detectGridPayload(itDate) {
-      const sample = state.buildings.find((b) => /paolotti|fisica|archimede|polo/i.test(b.name)) || state.buildings[0];
-      const aaPart = state.academicYear ? { aa: state.academicYear } : {};
-
-      // Payload puliti con sw='rooms_' (senza campi del form corsi)
-      const candidates = [
-        { ...aaPart, sw: 'rooms_', form_type: 'rooms', view: 'rooms', include: 'rooms', _lang: 'it', sede: sample.id, aula: 'all', date: itDate },
-        { ...aaPart, sw: 'rooms_', form_type: 'rooms', view: 'rooms', include: 'rooms', _lang: 'it', sede: sample.id, date: itDate },
-        { ...aaPart, sw: 'rooms_', sede: sample.id, aula: 'all', date: itDate, _lang: 'it' },
-        { ...aaPart, sw: 'rooms_', sede: sample.id, date: itDate, _lang: 'it' }
-      ];
-
-      let firstDebug = '';
-      for (const tpl of candidates) {
-        const rawText = await workerFetch('/grid_call.php', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', 'X-Requested-With': 'XMLHttpRequest' },
-          body: new URLSearchParams(tpl).toString()
+    async function callRoomsEndpoint(reqSpec, sedeId, itDate) {
+      const params = new URLSearchParams({ ...reqSpec.params, sede: sedeId, date: itDate });
+      if (reqSpec.method === 'GET') {
+        return await workerFetch(`${reqSpec.path}?${params.toString()}`, {
+          method: 'GET',
+          headers: { 'X-Requested-With': 'XMLHttpRequest' }
         });
-
-        const rooms = parseEasyStaffGrid(rawText, sample);
-        if (rooms.length > 0) {
-          state.workingGridTemplate = tpl;
-          return true;
-        }
-
-        if (!firstDebug) {
-          try {
-            const parsed = parseJsonOrJs(rawText);
-            const keys = Object.keys(parsed);
-            const tail = rawText.replace(/"(?:giorni|fasce)"\s*:\s*\[[^\]]*\]\s*,?/g, '').slice(0, 320);
-            firstDebug = `Chiavi JSON (<code>sw=rooms_</code>): <code>${esc(keys.join(', '))}</code> • Dettaglio: <code>${esc(tail)}</code>`;
-          } catch (_) {
-            firstDebug = rawText.slice(0, 320);
-          }
-        }
       }
-      throw new Error(`<code>grid_call.php</code> non ha restituito aule per <strong>${esc(sample.name)}</strong>.<br>${firstDebug}`);
-    }
-
-    async function fetchBuildingSchedule(building, itDate) {
-      const payload = { ...state.workingGridTemplate, sede: building.id, date: itDate };
-      const rawText = await workerFetch('/grid_call.php', {
+      return await workerFetch(reqSpec.path, {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', 'X-Requested-With': 'XMLHttpRequest' },
-        body: new URLSearchParams(payload).toString()
+        body: params.toString()
       });
-      return { ...building, rooms: parseEasyStaffGrid(rawText, building) };
+    }
+
+    async function detectRoomsRequest(itDate) {
+      const sample = state.buildings.find((b) => /paolotti|fisica|archimede|polo/i.test(b.name)) || state.buildings[0];
+      const candidates = [
+        { path: '/rooms_call.php', method: 'POST', params: { 'form-type': 'rooms', view: 'rooms', include: 'rooms', all_events: '0', _lang: 'it' } },
+        { path: '/rooms_call.php', method: 'GET',  params: { 'form-type': 'rooms', view: 'rooms', include: 'rooms', all_events: '0', _lang: 'it' } },
+        { path: '/rooms_call.php', method: 'POST', params: { sw: 'rooms_', 'form-type': 'rooms', all_events: '0', _lang: 'it' } }
+      ];
+
+      let debugInfo = '';
+      for (const spec of candidates) {
+        try {
+          const rawText = await callRoomsEndpoint(spec, sample.id, itDate);
+          const rooms = parseRoomsResponse(rawText, sample, itDate);
+          if (rooms.length > 0) {
+            state.workingRequest = spec;
+            return true;
+          }
+          if (!debugInfo) {
+            let keysStr = '';
+            try { keysStr = Object.keys(parseJsonOrJs(rawText)).join(', '); } catch (_) {}
+            debugInfo = `Endpoint: <code>${spec.method} ${spec.path}</code> • Chiavi: <code>${esc(keysStr || 'non-JSON')}</code> • Risposta: <code>${esc(rawText.slice(0, 280))}</code>`;
+          }
+        } catch (e) {
+          if (!debugInfo) debugInfo = `${spec.path}: ${e.message}`;
+        }
+      }
+      throw new Error(`Impossibile leggere le aule per <strong>${esc(sample.name)}</strong>.<br>${debugInfo}`);
     }
 
     async function loadSchedule() {
@@ -438,10 +523,10 @@
       }
 
       const itDate = toItDate($('f-date').value);
-      if (!state.workingGridTemplate) {
-        setStatus('loading', 'Verifica formato griglia UniPD...');
-        try { await detectGridPayload(itDate); }
-        catch (err) { setStatus('error', 'Errore lettura griglia'); showAlert(`<strong>Attenzione:</strong> ${err.message}`); return; }
+      if (!state.workingRequest) {
+        setStatus('loading', 'Connessione a rooms_call.php...');
+        try { await detectRoomsRequest(itDate); }
+        catch (err) { setStatus('error', 'Errore lettura aule'); showAlert(`<strong>Attenzione:</strong> ${err.message}`); return; }
         if (myToken !== state.scanToken) return;
       }
 
@@ -453,11 +538,21 @@
       const pWrap = $('progress-wrap'), pBar = $('progress-bar');
       pWrap.style.display = 'block'; pBar.style.width = '5%';
 
-      for (let i = 0; i < targets.length; i += 6) {
+      const BATCH = 8;
+      for (let i = 0; i < targets.length; i += BATCH) {
         if (myToken !== state.scanToken) return;
-        const chunk = targets.slice(i, i + 6);
-        setStatus('loading', `Analisi edifici: ${Math.min(i + 6, targets.length)} / ${targets.length}...`);
-        const res = await Promise.all(chunk.map((b) => fetchBuildingSchedule(b, itDate).catch(() => ({ ...b, rooms: [] }))));
+        const chunk = targets.slice(i, i + BATCH);
+        setStatus('loading', `Analisi edifici: ${Math.min(i + BATCH, targets.length)} / ${targets.length}...`);
+
+        const res = await Promise.all(chunk.map(async (b) => {
+          try {
+            const raw = await callRoomsEndpoint(state.workingRequest, b.id, itDate);
+            return { ...b, rooms: parseRoomsResponse(raw, b, itDate) };
+          } catch (_) {
+            return { ...b, rooms: [] };
+          }
+        }));
+
         if (myToken !== state.scanToken) return;
         state.loadedData.push(...res);
         pBar.style.width = `${Math.round(((i + chunk.length) / targets.length) * 100)}%`;
@@ -531,7 +626,7 @@
     $('btn-tomorrow').onclick = () => { const t = new Date(); t.setDate(t.getDate() + 1); $('f-date').value = toIsoDate(t); loadSchedule(); };
     $('f-date').onchange = loadSchedule;
     $('f-building').onchange = loadSchedule;
-    $('btn-reload').onclick = () => { state.buildings = []; state.workingGridTemplate = null; loadSchedule(); };
+    $('btn-reload').onclick = () => { state.buildings = []; state.workingRequest = null; loadSchedule(); };
     $('f-search').oninput = render;
     $('f-mingap').onchange = render;
     $('f-only-time').onchange = render;
