@@ -82,15 +82,14 @@
     .toggle-group { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
     .checkbox-label { display: flex; align-items: center; gap: 7px; cursor: pointer; user-select: none; }
     .checkbox-label input { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+    .time-inactive { opacity: 0.5; }
     .building-card {
       background: var(--card); border: 1px solid var(--border); border-radius: 16px;
       padding: 16px 18px; margin-bottom: 16px; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
     }
     .building-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--border); }
     .building-title { font-size: 1.05rem; font-weight: 700; color: #e2e8f0; }
-    .header-pills { display: flex; flex-wrap: wrap; gap: 6px; }
     .count-pill { font-size: 0.78rem; padding: 3px 10px; border-radius: 999px; background: var(--free-bg); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.3); white-space: nowrap; }
-    .info-pill { font-size: 0.76rem; padding: 3px 10px; border-radius: 999px; background: rgba(148, 163, 184, 0.12); color: #cbd5e1; border: 1px solid var(--border); white-space: nowrap; }
     .room-row {
       display: grid; grid-template-columns: minmax(180px, 240px) 1fr; gap: 14px; align-items: center;
       padding: 10px 12px; border-radius: 12px; background: rgba(9, 12, 21, 0.45);
@@ -126,7 +125,7 @@
     <header>
       <div>
         <h1>Aule Libere UniPD</h1>
-        <div class="subtitle">Finestre libere durante la giornata per edificio • Agenda Studenti</div>
+        <div class="subtitle">Finestre libere durante la giornata (08:30 – 18:30) • Agenda Studenti</div>
       </div>
       <div class="badge-status">
         <span id="status-dot" class="dot loading"></span>
@@ -158,8 +157,8 @@
           <label for="f-mingap">Durata minima slot</label>
           <select id="f-mingap">
             <option value="15">Almeno 15 min</option>
-            <option value="30" selected>Almeno 30 min</option>
-            <option value="60">Almeno 1 ora</option>
+            <option value="30">Almeno 30 min</option>
+            <option value="60" selected>Almeno 1 ora</option>
             <option value="90">Almeno 1 ora e 30</option>
             <option value="120">Almeno 2 ore</option>
           </select>
@@ -172,7 +171,7 @@
             <input id="f-only-time" type="checkbox" />
             <span>Solo libere alle:</span>
           </label>
-          <input id="f-time" type="time" style="padding: 5px 9px; font-size: 0.84rem;" />
+          <input id="f-time" type="time" class="time-inactive" style="padding: 5px 9px; font-size: 0.84rem;" />
         </div>
         <div class="toggle-group">
           <span id="summary-counter" style="color: var(--muted); font-size: 0.82rem;"></span>
@@ -189,8 +188,8 @@
   <script>
     const WORKER_URL = 'https://proxypd.zennaro-myco.workers.dev';
     const BASE_URL = 'https://agendastudentiunipd.easystaff.it';
-    const DAY_START = 8 * 60;
-    const DAY_END = 19 * 60 + 30;
+    const DAY_START = 8 * 60 + 30;  // 08:30
+    const DAY_END = 18 * 60 + 30;   // 18:30
 
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -360,7 +359,7 @@
 
     function parseRoomsResponse(rawText, building, expectedItDate) {
       const data = parseJsonOrJs(rawText);
-      if (!data || typeof data !== 'object') return { rooms: [], matchedEvents: 0, rawEvents: 0, sampleEvent: null };
+      if (!data || typeof data !== 'object') return { rooms: [] };
 
       const roomsMap = new Map();
       const aliasToCode = new Map();
@@ -394,11 +393,9 @@
       const isRoomObj = (o) => o && typeof o === 'object' && !Array.isArray(o) &&
         ('room_name' in o || 'nome_aula' in o || 'NomeAula' in o || 'room_code' in o || 'codice_aula' in o || 'nome' in o || 'capacity' in o || 'capienza' in o);
 
-      // Estrae SOLO le aule appartenenti all'edificio selezionato
       const collectRoomsForBuilding = (container) => {
         if (!container || typeof container !== 'object') return;
 
-        // Caso 1: mappa area_rooms[sedeId] -> { roomCode: roomObj } oppure [ roomObj ]
         if (!Array.isArray(container)) {
           const entries = Object.entries(container);
           const matchedEntry = entries.find(([k]) => sameId(k, building.id));
@@ -412,11 +409,9 @@
             return;
           }
 
-          // Se le chiavi esterne sono codici sede (oggetti contenenti aule), non appiattire altre sedi
           const looksLikeMultiBuildingMap = entries.some(([, v]) => v && typeof v === 'object' && !isRoomObj(v));
           if (looksLikeMultiBuildingMap) return;
 
-          // Altrimenti è una mappa piatta di aule: filtra per codice sede se presente
           entries.forEach(([rk, rv]) => {
             if (!isRoomObj(rv)) return;
             const rSede = rv.area_code ?? rv.codice_sede ?? rv.CodiceSede ?? rv.sede_code ?? rv.id_sede ?? rv.sede;
@@ -426,7 +421,6 @@
           return;
         }
 
-        // Caso 2: array di aule
         container.forEach((item, idx) => {
           const r = (item && typeof item === 'object' && item.aula) ? { ...item, ...item.aula } : item;
           if (!isRoomObj(r)) return;
@@ -441,23 +435,16 @@
       if (!roomsMap.size) collectRoomsForBuilding(data.aule);
       if (!roomsMap.size) collectRoomsForBuilding(data.elenco_aule);
 
-      // Fallback dall'elenco aule di combo_call.php per la sola sede selezionata
       if (!roomsMap.size && state.roomsByBuilding[building.id]?.length) {
         state.roomsByBuilding[building.id].forEach((r) => registerRoom(r, r.code));
       }
 
-      // Associa gli eventi occupati alle aule di questo edificio
-      let rawEvents = 0;
       let matchedEvents = 0;
-      let sampleEvent = null;
 
       const addEvent = (ev, roomKeyHint) => {
         if (!ev || typeof ev !== 'object') return;
         const interval = extractInterval(ev);
         if (interval[0] === null) return;
-
-        rawEvents++;
-        if (!sampleEvent) sampleEvent = ev;
 
         const evSede = ev.CodiceSede ?? ev.codice_sede ?? ev.area_code ?? ev.sede_code ?? ev.sede;
         if (evSede && !sameId(evSede, building.id)) return;
@@ -502,13 +489,14 @@
         }
       };
 
-      walkEvents(data.events, null);
-      walkEvents(data.table, null);
-      walkEvents(data.celle, null);
-      walkEvents(data.occupazioni, null);
+      // Legge la prima struttura eventi valorizzata senza duplicare tra events e table
+      for (const source of [data.events, data.table, data.celle, data.occupazioni]) {
+        if (matchedEvents > 0) break;
+        walkEvents(source, null);
+      }
 
       const rooms = Array.from(roomsMap.values()).sort((a, b) => a.name.localeCompare(b.name, 'it', { numeric: true }));
-      return { rooms, matchedEvents, rawEvents, sampleEvent };
+      return { rooms };
     }
 
     async function initMetadata() {
@@ -528,14 +516,12 @@
         state.buildings = buildings;
         state.roomsByBuilding = roomsByBuilding;
 
-        // Seleziona di default l'edificio di Fisica (G. Galilei)
         const defaultBuilding =
           buildings.find((b) => /galilei.*fisica|fisica.*galilei/i.test(b.name)) ||
           buildings.find((b) => /fisica/i.test(b.name)) ||
           buildings[0];
 
-        const sel = $('f-building');
-        sel.innerHTML = buildings
+        $('f-building').innerHTML = buildings
           .map((b) => `<option value="${esc(b.id)}" ${b.id === defaultBuilding.id ? 'selected' : ''}>${esc(b.name)}</option>`)
           .join('');
 
@@ -597,12 +583,6 @@
         state.cache.set(cacheKey, resultObj);
         state.currentData = resultObj;
 
-        if (parsed.rawEvents > 0 && parsed.matchedEvents === 0) {
-          showAlert(
-            `<strong>Nota diagnostica:</strong> trovate ${parsed.rawEvents} occupazioni nella risposta ma 0 abbinate alle aule. Chiavi evento: <code>${esc(Object.keys(parsed.sampleEvent || {}).join(', '))}</code>`
-          );
-        }
-
         setStatus('', `Aggiornato (${itDate})`);
         render();
       } catch (err) {
@@ -617,21 +597,27 @@
       if (!d) return;
 
       const query = $('f-search').value.trim().toLowerCase();
-      const minGap = parseInt($('f-mingap').value, 10) || 30;
+      const minGap = parseInt($('f-mingap').value, 10) || 60;
       const onlyAtTime = $('f-only-time').checked;
-      const targetMin = toMin($('f-time').value);
+      const timeVal = $('f-time').value;
+      const targetMin = toMin(timeVal);
       const totalSpan = DAY_END - DAY_START;
+
+      $('f-time').classList.toggle('time-inactive', !onlyAtTime);
 
       const freeRooms = d.rooms
         .map((r) => {
           const { free, busyMerged } = computeFreeSlots(r.busy, minGap);
-          const activeSlot = targetMin !== null ? free.find(([s, e]) => targetMin >= s && targetMin < e) : null;
+          const activeSlot = (onlyAtTime && targetMin !== null)
+            ? free.find(([s, e]) => targetMin >= s && targetMin < e)
+            : null;
           return { ...r, slots: free, busyMerged, activeSlot };
         })
         .filter((r) => r.slots.length && (!onlyAtTime || r.activeSlot) && (!query || r.name.toLowerCase().includes(query)));
 
-      $('summary-counter').textContent =
-        `${freeRooms.length} su ${d.rooms.length} ${d.rooms.length === 1 ? 'aula' : 'aule'} con fasce libere`;
+      $('summary-counter').textContent = onlyAtTime
+        ? `${freeRooms.length} su ${d.rooms.length} libere alle ${timeVal}`
+        : `${freeRooms.length} su ${d.rooms.length} aule con fasce disponibili`;
 
       if (!d.rooms.length) {
         $('results').innerHTML = `<div class="empty-state">Nessuna aula censita su Agenda Studenti per <strong>${esc(d.building.name)}</strong> in questa data.</div>`;
@@ -643,19 +629,20 @@
         return;
       }
 
+      const headerBadge = onlyAtTime
+        ? `<span class="count-pill">${freeRooms.length} ${freeRooms.length === 1 ? 'aula libera' : 'aule libere'} alle ${esc(timeVal)}</span>`
+        : '';
+
       $('results').innerHTML = `
         <section class="building-card">
           <div class="building-header">
             <div class="building-title">${esc(d.building.name)}</div>
-            <div class="header-pills">
-              <span class="count-pill">${freeRooms.length} ${freeRooms.length === 1 ? 'aula libera' : 'aule libere'}</span>
-              <span class="info-pill">${d.matchedEvents} ${d.matchedEvents === 1 ? 'occupazione' : 'occupazioni'}</span>
-            </div>
+            ${headerBadge}
           </div>
           ${freeRooms.map((r) => {
             const busyTooltip = r.busyMerged.length
               ? 'Occupata: ' + r.busyMerged.map(([s, e]) => `${fromMin(s)}–${fromMin(e)}`).join(', ')
-              : 'Libera tutto il giorno (08:00–19:30)';
+              : 'Libera tutto il giorno (08:30–18:30)';
             return `
               <div class="room-row">
                 <div>
@@ -667,7 +654,7 @@
                   <div class="timeline" title="${esc(busyTooltip)}">
                     ${r.slots.map(([s, e]) => `<div class="timeline-free" style="left:${(((s - DAY_START) / totalSpan) * 100).toFixed(2)}%;width:${(((e - s) / totalSpan) * 100).toFixed(2)}%;"></div>`).join('')}
                   </div>
-                  <div class="timeline-labels"><span>08:00</span><span>11:00</span><span>14:00</span><span>17:00</span><span>19:30</span></div>
+                  <div class="timeline-labels"><span>08:30</span><span>11:00</span><span>13:30</span><span>16:00</span><span>18:30</span></div>
                   <div class="chips-wrap">${r.slots.map(([s, e]) => `<span class="slot-chip">${fromMin(s)} – ${fromMin(e)}</span>`).join('')}</div>
                 </div>
               </div>
@@ -689,7 +676,10 @@
     $('f-search').oninput = render;
     $('f-mingap').onchange = render;
     $('f-only-time').onchange = render;
-    $('f-time').oninput = () => { if ($('f-only-time').checked) render(); };
+    $('f-time').oninput = () => {
+      $('f-only-time').checked = true;
+      render();
+    };
 
     loadSelectedBuilding();
   </script>
