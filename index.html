@@ -15,7 +15,7 @@
       --accent-2: #e11d48;
       --free: #10b981;
       --free-bg: rgba(16, 185, 129, 0.14);
-      --busy: rgba(148, 163, 184, 0.18);
+      --busy: rgba(225, 29, 72, 0.28);
     }
     * { box-sizing: border-box; }
     body {
@@ -51,18 +51,19 @@
       padding: 18px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35); margin-bottom: 20px;
     }
-    .filters-grid { display: grid; grid-template-columns: minmax(255px, 1.35fr) repeat(auto-fit, minmax(185px, 1fr)); gap: 14px; align-items: end; }
-    @media (max-width: 640px) { .filters-grid { grid-template-columns: 1fr; } }
-    .field { display: flex; flex-direction: column; gap: 6px; }
+    .filters-grid { display: grid; grid-template-columns: minmax(255px, 1.3fr) minmax(220px, 1.4fr) minmax(160px, 1fr) minmax(150px, 0.9fr); gap: 14px; align-items: end; }
+    @media (max-width: 860px) { .filters-grid { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 560px) { .filters-grid { grid-template-columns: 1fr; } }
+    .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
     .field label { font-size: 0.78rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
     input, select, button {
       font-family: inherit; font-size: 0.9rem; border-radius: 10px;
       border: 1px solid var(--border); background: rgba(9, 12, 21, 0.75);
-      color: var(--text); padding: 9px 11px; outline: none;
+      color: var(--text); padding: 9px 11px; outline: none; max-width: 100%;
     }
     input:focus, select:focus { border-color: var(--accent); }
     .date-row { display: flex; gap: 6px; }
-    .date-row input { flex: 1; min-width: 132px; }
+    .date-row input { flex: 1; min-width: 130px; }
     .btn-chip {
       padding: 8px 9px; font-size: 0.78rem; cursor: pointer;
       background: rgba(139, 92, 246, 0.14); border-color: rgba(139, 92, 246, 0.35);
@@ -81,15 +82,15 @@
     .toggle-group { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
     .checkbox-label { display: flex; align-items: center; gap: 7px; cursor: pointer; user-select: none; }
     .checkbox-label input { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
-    .progress-wrap { height: 4px; background: rgba(255, 255, 255, 0.06); border-radius: 999px; overflow: hidden; margin-bottom: 18px; display: none; }
-    .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width 0.2s ease; }
     .building-card {
       background: var(--card); border: 1px solid var(--border); border-radius: 16px;
       padding: 16px 18px; margin-bottom: 16px; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
     }
-    .building-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .building-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--border); }
     .building-title { font-size: 1.05rem; font-weight: 700; color: #e2e8f0; }
+    .header-pills { display: flex; flex-wrap: wrap; gap: 6px; }
     .count-pill { font-size: 0.78rem; padding: 3px 10px; border-radius: 999px; background: var(--free-bg); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.3); white-space: nowrap; }
+    .info-pill { font-size: 0.76rem; padding: 3px 10px; border-radius: 999px; background: rgba(148, 163, 184, 0.12); color: #cbd5e1; border: 1px solid var(--border); white-space: nowrap; }
     .room-row {
       display: grid; grid-template-columns: minmax(180px, 240px) 1fr; gap: 14px; align-items: center;
       padding: 10px 12px; border-radius: 12px; background: rgba(9, 12, 21, 0.45);
@@ -109,8 +110,8 @@
     .empty-state { text-align: center; padding: 42px 20px; color: var(--muted); background: var(--card); border: 1px solid var(--border); border-radius: 16px; line-height: 1.55; }
     .alert-box {
       background: rgba(225, 29, 72, 0.12); border: 1px solid rgba(225, 29, 72, 0.35);
-      color: #fecdd3; padding: 16px 18px; border-radius: 14px; margin-bottom: 18px;
-      font-size: 0.86rem; line-height: 1.5; display: none; word-break: break-word;
+      color: #fecdd3; padding: 14px 16px; border-radius: 14px; margin-bottom: 18px;
+      font-size: 0.84rem; line-height: 1.5; display: none; word-break: break-word;
     }
     .copyright-badge {
       position: fixed; bottom: 14px; right: 16px; z-index: 100; font-size: 0.76rem;
@@ -125,7 +126,7 @@
     <header>
       <div>
         <h1>Aule Libere UniPD</h1>
-        <div class="subtitle">Finestre libere durante la giornata divise per edificio • Agenda Studenti</div>
+        <div class="subtitle">Finestre libere durante la giornata per edificio • Agenda Studenti</div>
       </div>
       <div class="badge-status">
         <span id="status-dot" class="dot loading"></span>
@@ -147,11 +148,11 @@
         </div>
         <div class="field">
           <label for="f-building">Edificio / Sede</label>
-          <select id="f-building"><option value="__ALL__">Caricamento edifici...</option></select>
+          <select id="f-building"><option value="">Caricamento edifici...</option></select>
         </div>
         <div class="field">
-          <label for="f-search">Cerca aula o edificio</label>
-          <input id="f-search" type="text" placeholder="Es. Paolotti, Fisica, Aula A..." />
+          <label for="f-search">Cerca aula</label>
+          <input id="f-search" type="text" placeholder="Es. Aula A, Rostagni..." />
         </div>
         <div class="field">
           <label for="f-mingap">Durata minima slot</label>
@@ -180,7 +181,6 @@
       </div>
     </section>
 
-    <div id="progress-wrap" class="progress-wrap"><div id="progress-bar" class="progress-bar"></div></div>
     <main id="results"></main>
   </div>
 
@@ -220,7 +220,13 @@
       showAlert(`<strong>Errore JS:</strong> ${esc(e.message)}`);
     });
 
-    const state = { buildings: [], roomsByBuilding: {}, workingRequest: null, loadedData: [], scanToken: 0 };
+    const state = {
+      buildings: [],
+      roomsByBuilding: {},
+      cache: new Map(),
+      currentData: null,
+      reqToken: 0
+    };
 
     async function workerFetch(pathAndQuery, options = {}) {
       const proxyUrl = `${WORKER_URL.replace(/\/+$/, '')}/?url=${encodeURIComponent(BASE_URL + pathAndQuery)}`;
@@ -234,12 +240,17 @@
     }
 
     function computeFreeSlots(busyIntervals, minGap) {
-      const clamped = busyIntervals.map(([s, e]) => [Math.max(DAY_START, s), Math.min(DAY_END, e)]).filter(([s, e]) => e > s).sort((a, b) => a[0] - b[0]);
+      const clamped = busyIntervals
+        .map(([s, e]) => [Math.max(DAY_START, s), Math.min(DAY_END, e)])
+        .filter(([s, e]) => e > s)
+        .sort((a, b) => a[0] - b[0]);
+
       const merged = [];
       for (const cur of clamped) {
         if (!merged.length || cur[0] > merged[merged.length - 1][1]) merged.push([...cur]);
         else merged[merged.length - 1][1] = Math.max(merged[merged.length - 1][1], cur[1]);
       }
+
       const free = [];
       let cursor = DAY_START;
       for (const [s, e] of merged) {
@@ -247,12 +258,19 @@
         cursor = Math.max(cursor, e);
       }
       if (DAY_END - cursor >= minGap) free.push([cursor, DAY_END]);
-      return free;
+      return { free, busyMerged: merged };
     }
 
     const isPlaceholder = (val, label) =>
       !val || /^(all|tutte|tutti|seleziona|nessun.*|-1|0|null|undefined)$/i.test(String(val).trim()) ||
       /^(seleziona|tutte le sedi|tutti gli edifici|--)/i.test(String(label).trim());
+
+    const sameId = (a, b) => {
+      const sa = String(a ?? '').trim();
+      const sb = String(b ?? '').trim();
+      if (!sa || !sb) return false;
+      return sa === sb || sa.replace(/^0+/, '') === sb.replace(/^0+/, '');
+    };
 
     function evaluateEasyStaffJs(jsCode) {
       const varNames = [...new Set(Array.from(jsCode.matchAll(/\b(?:var|let|const)\s+([a-zA-Z_$][\w$]*)/g), (m) => m[1]))];
@@ -323,31 +341,45 @@
 
     function extractInterval(ev) {
       if (!ev || typeof ev !== 'object') return [null, null];
-      const sStr = ev.from ?? ev.ora_inizio ?? ev.start ?? ev.inizio ?? ev.start_time ?? ev.from_hour;
-      const eStr = ev.to ?? ev.ora_fine ?? ev.end ?? ev.fine ?? ev.end_time ?? ev.to_hour;
-      let s = toMin(sStr);
-      let e = toMin(eStr);
+      let s = toMin(ev.from ?? ev.ora_inizio ?? ev.start ?? ev.inizio ?? ev.start_time ?? ev.from_hour ?? ev.OraInizio);
+      let e = toMin(ev.to ?? ev.ora_fine ?? ev.end ?? ev.fine ?? ev.end_time ?? ev.to_hour ?? ev.OraFine);
       if (s === null || e === null) {
-        const range = String(ev.orario ?? ev.fascia ?? ev.time ?? '').match(/(\d{1,2}:\d{2})/g);
+        const range = String(ev.orario ?? ev.fascia ?? ev.time ?? ev.Orario ?? '').match(/(\d{1,2}:\d{2})/g);
         if (range && range.length >= 2) { s = toMin(range[0]); e = toMin(range[1]); }
       }
       if (s === null || e === null) {
-        s = toMin(ev.timestamp_from ?? ev.timestamp_inizio ?? ev.ut_from);
-        e = toMin(ev.timestamp_to ?? ev.timestamp_fine ?? ev.ut_to);
+        s = toMin(ev.timestamp_from ?? ev.timestamp_inizio ?? ev.ut_from ?? ev.TimestampFrom);
+        e = toMin(ev.timestamp_to ?? ev.timestamp_fine ?? ev.ut_to ?? ev.TimestampTo);
+      }
+      if (s !== null && e === null && (ev.duration || ev.durata)) {
+        const dur = Number(ev.duration ?? ev.durata);
+        if (dur > 0) e = s + (dur > 600 ? Math.round(dur / 60) : dur);
       }
       return (s !== null && e !== null && e > s) ? [s, e] : [null, null];
     }
 
     function parseRoomsResponse(rawText, building, expectedItDate) {
       const data = parseJsonOrJs(rawText);
-      if (!data || typeof data !== 'object') return [];
+      if (!data || typeof data !== 'object') return { rooms: [], matchedEvents: 0, rawEvents: 0, sampleEvent: null };
 
       const roomsMap = new Map();
       const aliasToCode = new Map();
 
+      const addAlias = (val, code) => {
+        if (val == null) return;
+        const s = String(val).trim();
+        if (!s) return;
+        aliasToCode.set(s.toLowerCase(), code);
+        if (s.includes('|')) {
+          const tail = s.split('|').pop().trim();
+          if (tail) aliasToCode.set(tail.toLowerCase(), code);
+        }
+      };
+
       const registerRoom = (raw, keyHint) => {
         if (!raw || typeof raw !== 'object') return;
-        const code = String(raw.room_code ?? raw.codice_aula ?? raw.CodiceAula ?? raw.codice ?? raw.code ?? raw.valore ?? raw.id ?? keyHint ?? '').trim();
+        const rawCode = raw.room_code ?? raw.codice_aula ?? raw.CodiceAula ?? raw.codice ?? raw.code ?? raw.valore ?? raw.id ?? keyHint ?? '';
+        const code = String(rawCode).trim();
         const name = String(raw.room_name ?? raw.nome_aula ?? raw.NomeAula ?? raw.nome ?? raw.name ?? raw.etichetta ?? raw.label ?? raw.descrizione ?? code).trim();
         if (!code && !name) return;
         const finalCode = code || name;
@@ -355,65 +387,102 @@
         if (!roomsMap.has(finalCode)) {
           roomsMap.set(finalCode, { code: finalCode, name: name || finalCode, cap, busy: [] });
         }
-        [finalCode, name, keyHint, raw.room_code, raw.codice_aula, raw.CodiceAula, raw.codice, raw.id, raw.nome_aula, raw.room_name]
-          .filter((v) => v != null && String(v).trim() !== '')
-          .forEach((v) => aliasToCode.set(String(v).trim(), finalCode));
+        [finalCode, name, keyHint, raw.room_code, raw.codice_aula, raw.CodiceAula, raw.codice, raw.id, raw.nome_aula, raw.room_name, raw.NomeAula]
+          .forEach((v) => addAlias(v, finalCode));
       };
 
       const isRoomObj = (o) => o && typeof o === 'object' && !Array.isArray(o) &&
         ('room_name' in o || 'nome_aula' in o || 'NomeAula' in o || 'room_code' in o || 'codice_aula' in o || 'nome' in o || 'capacity' in o || 'capienza' in o);
 
-      // 1. Estrae le aule da area_rooms / rooms / aule / table
-      const collectRooms = (container) => {
+      // Estrae SOLO le aule appartenenti all'edificio selezionato
+      const collectRoomsForBuilding = (container) => {
         if (!container || typeof container !== 'object') return;
-        if (Array.isArray(container)) {
-          container.forEach((item, idx) => {
-            if (isRoomObj(item)) registerRoom(item, String(idx));
-            else if (item && typeof item === 'object' && item.aula) registerRoom({ ...item, ...item.aula }, String(idx));
+
+        // Caso 1: mappa area_rooms[sedeId] -> { roomCode: roomObj } oppure [ roomObj ]
+        if (!Array.isArray(container)) {
+          const entries = Object.entries(container);
+          const matchedEntry = entries.find(([k]) => sameId(k, building.id));
+          if (matchedEntry && matchedEntry[1] && typeof matchedEntry[1] === 'object' && !isRoomObj(matchedEntry[1])) {
+            const sub = matchedEntry[1];
+            if (Array.isArray(sub)) {
+              sub.forEach((item, idx) => { if (isRoomObj(item)) registerRoom(item, String(idx)); });
+            } else {
+              Object.entries(sub).forEach(([rk, rv]) => { if (isRoomObj(rv)) registerRoom(rv, rk); });
+            }
+            return;
+          }
+
+          // Se le chiavi esterne sono codici sede (oggetti contenenti aule), non appiattire altre sedi
+          const looksLikeMultiBuildingMap = entries.some(([, v]) => v && typeof v === 'object' && !isRoomObj(v));
+          if (looksLikeMultiBuildingMap) return;
+
+          // Altrimenti è una mappa piatta di aule: filtra per codice sede se presente
+          entries.forEach(([rk, rv]) => {
+            if (!isRoomObj(rv)) return;
+            const rSede = rv.area_code ?? rv.codice_sede ?? rv.CodiceSede ?? rv.sede_code ?? rv.id_sede ?? rv.sede;
+            if (rSede && !sameId(rSede, building.id)) return;
+            registerRoom(rv, rk);
           });
           return;
         }
-        for (const [k, v] of Object.entries(container)) {
-          if (isRoomObj(v)) registerRoom(v, k);
-          else if (v && typeof v === 'object' && !Array.isArray(v)) {
-            // Livello intermedio (es. area_rooms[sedeId][roomCode])
-            Object.entries(v).forEach(([k2, v2]) => { if (isRoomObj(v2)) registerRoom(v2, k2); });
-          }
-        }
+
+        // Caso 2: array di aule
+        container.forEach((item, idx) => {
+          const r = (item && typeof item === 'object' && item.aula) ? { ...item, ...item.aula } : item;
+          if (!isRoomObj(r)) return;
+          const rSede = r.area_code ?? r.codice_sede ?? r.CodiceSede ?? r.sede_code ?? r.id_sede ?? r.sede;
+          if (rSede && !sameId(rSede, building.id)) return;
+          registerRoom(r, String(idx));
+        });
       };
 
-      collectRooms(data.area_rooms);
-      collectRooms(data.rooms);
-      collectRooms(data.aule);
-      collectRooms(data.elenco_aule);
+      collectRoomsForBuilding(data.area_rooms);
+      if (!roomsMap.size) collectRoomsForBuilding(data.rooms);
+      if (!roomsMap.size) collectRoomsForBuilding(data.aule);
+      if (!roomsMap.size) collectRoomsForBuilding(data.elenco_aule);
 
+      // Fallback dall'elenco aule di combo_call.php per la sola sede selezionata
       if (!roomsMap.size && state.roomsByBuilding[building.id]?.length) {
         state.roomsByBuilding[building.id].forEach((r) => registerRoom(r, r.code));
       }
 
-      // 2. Associa gli eventi occupati alle rispettive aule
+      // Associa gli eventi occupati alle aule di questo edificio
+      let rawEvents = 0;
+      let matchedEvents = 0;
+      let sampleEvent = null;
+
       const addEvent = (ev, roomKeyHint) => {
         if (!ev || typeof ev !== 'object') return;
+        const interval = extractInterval(ev);
+        if (interval[0] === null) return;
+
+        rawEvents++;
+        if (!sampleEvent) sampleEvent = ev;
+
+        const evSede = ev.CodiceSede ?? ev.codice_sede ?? ev.area_code ?? ev.sede_code ?? ev.sede;
+        if (evSede && !sameId(evSede, building.id)) return;
+
         const evDate = ev.data ?? ev.date ?? ev.Data;
         if (evDate && expectedItDate && /^\d{2}-\d{2}-\d{4}$/.test(String(evDate)) && String(evDate) !== expectedItDate) return;
-        const interval = extractInterval(ev);
-        if (!interval[0] && interval[0] !== 0) return;
 
         const candidates = [
-          ev.CodiceAula, ev.room_code, ev.codice_aula, ev.id_aula, ev.aula, ev.room, ev.NomeAula, ev.room_name, ev.nome_aula, roomKeyHint
+          ev.CodiceAula, ev.room_code, ev.codice_aula, ev.cod_aula, ev.id_aula, ev.id_room,
+          ev.aula, ev.room, ev.NomeAula, ev.room_name, ev.nome_aula, roomKeyHint
         ].filter((v) => v != null && String(v).trim() !== '').map((v) => String(v).trim());
 
         let targetCode = null;
         for (const c of candidates) {
-          if (aliasToCode.has(c)) { targetCode = aliasToCode.get(c); break; }
+          const low = c.toLowerCase();
+          if (aliasToCode.has(low)) { targetCode = aliasToCode.get(low); break; }
+          if (low.includes('|')) {
+            const tail = low.split('|').pop().trim();
+            if (aliasToCode.has(tail)) { targetCode = aliasToCode.get(tail); break; }
+          }
         }
-        if (!targetCode && candidates.length) {
-          targetCode = candidates[0];
-          const label = String(ev.NomeAula ?? ev.room_name ?? ev.nome_aula ?? targetCode).trim();
-          registerRoom({ room_code: targetCode, room_name: label }, targetCode);
-        }
+
         if (targetCode && roomsMap.has(targetCode)) {
           roomsMap.get(targetCode).busy.push(interval);
+          matchedEvents++;
         }
       };
 
@@ -423,7 +492,6 @@
           node.forEach((ev) => addEvent(ev, hint));
           return;
         }
-        // Oggetto evento singolo o mappa roomCode -> [eventi] / sede -> roomCode -> [eventi]
         const [s, e] = extractInterval(node);
         if (s !== null && e !== null) {
           addEvent(node, hint);
@@ -439,7 +507,8 @@
       walkEvents(data.celle, null);
       walkEvents(data.occupazioni, null);
 
-      return Array.from(roomsMap.values());
+      const rooms = Array.from(roomsMap.values()).sort((a, b) => a.name.localeCompare(b.name, 'it', { numeric: true }));
+      return { rooms, matchedEvents, rawEvents, sampleEvent };
     }
 
     async function initMetadata() {
@@ -459,8 +528,17 @@
         state.buildings = buildings;
         state.roomsByBuilding = roomsByBuilding;
 
-        $('f-building').innerHTML = `<option value="__ALL__">Tutti gli edifici (${buildings.length})</option>` +
-          buildings.map((b) => `<option value="${esc(b.id)}">${esc(b.name)}</option>`).join('');
+        // Seleziona di default l'edificio di Fisica (G. Galilei)
+        const defaultBuilding =
+          buildings.find((b) => /galilei.*fisica|fisica.*galilei/i.test(b.name)) ||
+          buildings.find((b) => /fisica/i.test(b.name)) ||
+          buildings[0];
+
+        const sel = $('f-building');
+        sel.innerHTML = buildings
+          .map((b) => `<option value="${esc(b.id)}" ${b.id === defaultBuilding.id ? 'selected' : ''}>${esc(b.name)}</option>`)
+          .join('');
+
         return true;
       } catch (err) {
         setStatus('error', 'Errore lettura edifici');
@@ -469,170 +547,151 @@
       }
     }
 
-    async function callRoomsEndpoint(reqSpec, sedeId, itDate) {
-      const params = new URLSearchParams({ ...reqSpec.params, sede: sedeId, date: itDate });
-      if (reqSpec.method === 'GET') {
-        return await workerFetch(`${reqSpec.path}?${params.toString()}`, {
-          method: 'GET',
-          headers: { 'X-Requested-With': 'XMLHttpRequest' }
-        });
-      }
-      return await workerFetch(reqSpec.path, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', 'X-Requested-With': 'XMLHttpRequest' },
-        body: params.toString()
-      });
-    }
-
-    async function detectRoomsRequest(itDate) {
-      const sample = state.buildings.find((b) => /paolotti|fisica|archimede|polo/i.test(b.name)) || state.buildings[0];
-      const candidates = [
-        { path: '/rooms_call.php', method: 'POST', params: { 'form-type': 'rooms', view: 'rooms', include: 'rooms', all_events: '0', _lang: 'it' } },
-        { path: '/rooms_call.php', method: 'GET',  params: { 'form-type': 'rooms', view: 'rooms', include: 'rooms', all_events: '0', _lang: 'it' } },
-        { path: '/rooms_call.php', method: 'POST', params: { sw: 'rooms_', 'form-type': 'rooms', all_events: '0', _lang: 'it' } }
-      ];
-
-      let debugInfo = '';
-      for (const spec of candidates) {
-        try {
-          const rawText = await callRoomsEndpoint(spec, sample.id, itDate);
-          const rooms = parseRoomsResponse(rawText, sample, itDate);
-          if (rooms.length > 0) {
-            state.workingRequest = spec;
-            return true;
-          }
-          if (!debugInfo) {
-            let keysStr = '';
-            try { keysStr = Object.keys(parseJsonOrJs(rawText)).join(', '); } catch (_) {}
-            debugInfo = `Endpoint: <code>${spec.method} ${spec.path}</code> • Chiavi: <code>${esc(keysStr || 'non-JSON')}</code> • Risposta: <code>${esc(rawText.slice(0, 280))}</code>`;
-          }
-        } catch (e) {
-          if (!debugInfo) debugInfo = `${spec.path}: ${e.message}`;
-        }
-      }
-      throw new Error(`Impossibile leggere le aule per <strong>${esc(sample.name)}</strong>.<br>${debugInfo}`);
-    }
-
-    async function loadSchedule() {
-      const myToken = ++state.scanToken;
+    async function loadSelectedBuilding(forceRefresh = false) {
+      const myToken = ++state.reqToken;
       showAlert(null);
 
       if (!state.buildings.length) {
         const ok = await initMetadata();
-        if (!ok || myToken !== state.scanToken) return;
+        if (!ok || myToken !== state.reqToken) return;
       }
+
+      const buildingId = $('f-building').value;
+      const building = state.buildings.find((b) => b.id === buildingId);
+      if (!building) return;
 
       const itDate = toItDate($('f-date').value);
-      if (!state.workingRequest) {
-        setStatus('loading', 'Connessione a rooms_call.php...');
-        try { await detectRoomsRequest(itDate); }
-        catch (err) { setStatus('error', 'Errore lettura aule'); showAlert(`<strong>Attenzione:</strong> ${err.message}`); return; }
-        if (myToken !== state.scanToken) return;
-      }
+      const cacheKey = `${itDate}|${building.id}`;
 
-      const selectedId = $('f-building').value;
-      const targets = selectedId === '__ALL__' ? state.buildings : state.buildings.filter((b) => b.id === selectedId);
-      state.loadedData = [];
-      $('results').innerHTML = '';
-
-      const pWrap = $('progress-wrap'), pBar = $('progress-bar');
-      pWrap.style.display = 'block'; pBar.style.width = '5%';
-
-      const BATCH = 8;
-      for (let i = 0; i < targets.length; i += BATCH) {
-        if (myToken !== state.scanToken) return;
-        const chunk = targets.slice(i, i + BATCH);
-        setStatus('loading', `Analisi edifici: ${Math.min(i + BATCH, targets.length)} / ${targets.length}...`);
-
-        const res = await Promise.all(chunk.map(async (b) => {
-          try {
-            const raw = await callRoomsEndpoint(state.workingRequest, b.id, itDate);
-            return { ...b, rooms: parseRoomsResponse(raw, b, itDate) };
-          } catch (_) {
-            return { ...b, rooms: [] };
-          }
-        }));
-
-        if (myToken !== state.scanToken) return;
-        state.loadedData.push(...res);
-        pBar.style.width = `${Math.round(((i + chunk.length) / targets.length) * 100)}%`;
+      if (!forceRefresh && state.cache.has(cacheKey)) {
+        state.currentData = state.cache.get(cacheKey);
+        setStatus('', `Aggiornato (${itDate})`);
         render();
+        return;
       }
 
-      setTimeout(() => { if (myToken === state.scanToken) pWrap.style.display = 'none'; }, 300);
-      setStatus('', `Aggiornato (${itDate})`);
-      render();
+      setStatus('loading', `Caricamento ${building.name}...`);
+      $('results').innerHTML = `<div class="empty-state">Caricamento orari per <strong>${esc(building.name)}</strong>...</div>`;
+
+      try {
+        const params = new URLSearchParams({
+          'form-type': 'rooms',
+          view: 'rooms',
+          include: 'rooms',
+          sede: building.id,
+          date: itDate,
+          all_events: '0',
+          _lang: 'it'
+        });
+
+        const rawText = await workerFetch('/rooms_call.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', 'X-Requested-With': 'XMLHttpRequest' },
+          body: params.toString()
+        });
+
+        if (myToken !== state.reqToken) return;
+
+        const parsed = parseRoomsResponse(rawText, building, itDate);
+        const resultObj = { building, itDate, ...parsed };
+        state.cache.set(cacheKey, resultObj);
+        state.currentData = resultObj;
+
+        if (parsed.rawEvents > 0 && parsed.matchedEvents === 0) {
+          showAlert(
+            `<strong>Nota diagnostica:</strong> trovate ${parsed.rawEvents} occupazioni nella risposta ma 0 abbinate alle aule. Chiavi evento: <code>${esc(Object.keys(parsed.sampleEvent || {}).join(', '))}</code>`
+          );
+        }
+
+        setStatus('', `Aggiornato (${itDate})`);
+        render();
+      } catch (err) {
+        if (myToken !== state.reqToken) return;
+        setStatus('error', 'Errore caricamento');
+        showAlert(`<strong>Attenzione:</strong> impossibile caricare <strong>${esc(building.name)}</strong> (${esc(err.message)}).`);
+      }
     }
 
     function render() {
+      const d = state.currentData;
+      if (!d) return;
+
       const query = $('f-search').value.trim().toLowerCase();
       const minGap = parseInt($('f-mingap').value, 10) || 30;
       const onlyAtTime = $('f-only-time').checked;
       const targetMin = toMin($('f-time').value);
       const totalSpan = DAY_END - DAY_START;
-      let totalFreeRooms = 0;
 
-      const filtered = state.loadedData.map((b) => {
-        const bMatch = !query || b.name.toLowerCase().includes(query);
-        const freeRooms = b.rooms.map((r) => {
-          const slots = computeFreeSlots(r.busy, minGap);
-          const activeSlot = targetMin !== null ? slots.find(([s, e]) => targetMin >= s && targetMin < e) : null;
-          return { ...r, slots, activeSlot };
-        }).filter((r) => r.slots.length && (!onlyAtTime || r.activeSlot) && (bMatch || r.name.toLowerCase().includes(query)));
-        totalFreeRooms += freeRooms.length;
-        return { ...b, freeRooms };
-      }).filter((b) => b.freeRooms.length > 0);
+      const freeRooms = d.rooms
+        .map((r) => {
+          const { free, busyMerged } = computeFreeSlots(r.busy, minGap);
+          const activeSlot = targetMin !== null ? free.find(([s, e]) => targetMin >= s && targetMin < e) : null;
+          return { ...r, slots: free, busyMerged, activeSlot };
+        })
+        .filter((r) => r.slots.length && (!onlyAtTime || r.activeSlot) && (!query || r.name.toLowerCase().includes(query)));
 
-      $('summary-counter').textContent = state.loadedData.length
-        ? `${totalFreeRooms} ${totalFreeRooms === 1 ? 'aula libera' : 'aule libere'} in ${filtered.length} ${filtered.length === 1 ? 'edificio' : 'edifici'}`
-        : '';
+      $('summary-counter').textContent =
+        `${freeRooms.length} su ${d.rooms.length} ${d.rooms.length === 1 ? 'aula' : 'aule'} con fasce libere`;
 
-      if (!filtered.length) {
-        $('results').innerHTML = `<div class="empty-state">Nessuna aula libera trovata per i filtri impostati.<br><span style="font-size:0.82rem;">Prova a ridurre la durata minima o a deselezionare il filtro sull'orario singolo.</span></div>`;
+      if (!d.rooms.length) {
+        $('results').innerHTML = `<div class="empty-state">Nessuna aula censita su Agenda Studenti per <strong>${esc(d.building.name)}</strong> in questa data.</div>`;
         return;
       }
 
-      $('results').innerHTML = filtered.map((b) => `
+      if (!freeRooms.length) {
+        $('results').innerHTML = `<div class="empty-state">Nessuna aula libera trovata in <strong>${esc(d.building.name)}</strong> con i filtri selezionati.<br><span style="font-size:0.82rem;">Prova a cambiare orario o a ridurre la durata minima dello slot.</span></div>`;
+        return;
+      }
+
+      $('results').innerHTML = `
         <section class="building-card">
           <div class="building-header">
-            <div class="building-title">${esc(b.name)}</div>
-            <div class="count-pill">${b.freeRooms.length} ${b.freeRooms.length === 1 ? 'aula libera' : 'aule libere'}</div>
-          </div>
-          ${b.freeRooms.map((r) => `
-            <div class="room-row">
-              <div>
-                <div class="room-name">${esc(r.name)}</div>
-                ${r.cap ? `<div class="room-meta">Capienza: ${esc(r.cap)} posti</div>` : ''}
-                ${r.activeSlot ? `<div class="now-badge">Libera fino alle ${fromMin(r.activeSlot[1])}</div>` : ''}
-              </div>
-              <div class="slots-area">
-                <div class="timeline" title="Barra giornata 08:00 – 19:30 (verde = libera)">
-                  ${r.slots.map(([s, e]) => `<div class="timeline-free" style="left:${(((s - DAY_START) / totalSpan) * 100).toFixed(2)}%;width:${(((e - s) / totalSpan) * 100).toFixed(2)}%;"></div>`).join('')}
-                </div>
-                <div class="timeline-labels"><span>08:00</span><span>11:00</span><span>14:00</span><span>17:00</span><span>19:30</span></div>
-                <div class="chips-wrap">${r.slots.map(([s, e]) => `<span class="slot-chip">${fromMin(s)} – ${fromMin(e)}</span>`).join('')}</div>
-              </div>
+            <div class="building-title">${esc(d.building.name)}</div>
+            <div class="header-pills">
+              <span class="count-pill">${freeRooms.length} ${freeRooms.length === 1 ? 'aula libera' : 'aule libere'}</span>
+              <span class="info-pill">${d.matchedEvents} ${d.matchedEvents === 1 ? 'occupazione' : 'occupazioni'}</span>
             </div>
-          `).join('')}
+          </div>
+          ${freeRooms.map((r) => {
+            const busyTooltip = r.busyMerged.length
+              ? 'Occupata: ' + r.busyMerged.map(([s, e]) => `${fromMin(s)}–${fromMin(e)}`).join(', ')
+              : 'Libera tutto il giorno (08:00–19:30)';
+            return `
+              <div class="room-row">
+                <div>
+                  <div class="room-name">${esc(r.name)}</div>
+                  ${r.cap ? `<div class="room-meta">Capienza: ${esc(r.cap)} posti</div>` : ''}
+                  ${r.activeSlot ? `<div class="now-badge">Libera fino alle ${fromMin(r.activeSlot[1])}</div>` : ''}
+                </div>
+                <div class="slots-area">
+                  <div class="timeline" title="${esc(busyTooltip)}">
+                    ${r.slots.map(([s, e]) => `<div class="timeline-free" style="left:${(((s - DAY_START) / totalSpan) * 100).toFixed(2)}%;width:${(((e - s) / totalSpan) * 100).toFixed(2)}%;"></div>`).join('')}
+                  </div>
+                  <div class="timeline-labels"><span>08:00</span><span>11:00</span><span>14:00</span><span>17:00</span><span>19:30</span></div>
+                  <div class="chips-wrap">${r.slots.map(([s, e]) => `<span class="slot-chip">${fromMin(s)} – ${fromMin(e)}</span>`).join('')}</div>
+                </div>
+              </div>
+            `;
+          }).join('')}
         </section>
-      `).join('');
+      `;
     }
 
     const now = new Date();
     $('f-date').value = toIsoDate(now);
     $('f-time').value = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
 
-    $('btn-today').onclick = () => { $('f-date').value = toIsoDate(new Date()); loadSchedule(); };
-    $('btn-tomorrow').onclick = () => { const t = new Date(); t.setDate(t.getDate() + 1); $('f-date').value = toIsoDate(t); loadSchedule(); };
-    $('f-date').onchange = loadSchedule;
-    $('f-building').onchange = loadSchedule;
-    $('btn-reload').onclick = () => { state.buildings = []; state.workingRequest = null; loadSchedule(); };
+    $('btn-today').onclick = () => { $('f-date').value = toIsoDate(new Date()); loadSelectedBuilding(); };
+    $('btn-tomorrow').onclick = () => { const t = new Date(); t.setDate(t.getDate() + 1); $('f-date').value = toIsoDate(t); loadSelectedBuilding(); };
+    $('f-date').onchange = () => loadSelectedBuilding();
+    $('f-building').onchange = () => { $('f-search').value = ''; loadSelectedBuilding(); };
+    $('btn-reload').onclick = () => loadSelectedBuilding(true);
     $('f-search').oninput = render;
     $('f-mingap').onchange = render;
     $('f-only-time').onchange = render;
     $('f-time').oninput = () => { if ($('f-only-time').checked) render(); };
 
-    loadSchedule();
+    loadSelectedBuilding();
   </script>
 </body>
 </html>
